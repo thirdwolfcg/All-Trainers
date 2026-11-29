@@ -16,6 +16,7 @@ import {
   buildMayaClients,
   buildPosts,
   buildReviews,
+  buildEvents,
   buildStories,
   buildSubRequests,
   instructors as sampleInstructors,
@@ -27,6 +28,9 @@ import { db, loadLive, uuid, type SeriesInfo } from './live';
 import { friendlyError as friendly } from './supabase';
 import type {
   AttendanceEntry,
+  EventInvite,
+  Rsvp,
+  ZomiEvent,
   ClassSession,
   ClassUpdate,
   Client,
@@ -71,6 +75,21 @@ type Store = {
   /** Save my stars and/or comment for a class (creates or updates). */
   saveReview: (classId: string, r: { rating?: number; comment?: string }) => void;
   deleteReview: (classId: string) => void;
+  /** Events I can see: ones I made (instructor) or was invited to (client), soonest first. Blocked people's are hidden. */
+  events: ZomiEvent[];
+  event: (id: string) => ZomiEvent | undefined;
+  /** Everyone invited to one of my events (instructor), or just my own invite (client). */
+  invitesFor: (eventId: string) => EventInvite[];
+  myInvite: (eventId: string) => EventInvite | undefined;
+  /** Create or update one of my events; returns its id. */
+  saveEvent: (e: Omit<ZomiEvent, 'id' | 'instructorId' | 'goingCount' | 'createdAt'> & { id?: string }) => string;
+  cancelEvent: (id: string) => void;
+  deleteEvent: (id: string) => void;
+  /** Invite clients (my followers) to one of my events. Already invited people are skipped. */
+  inviteToEvent: (eventId: string, clientIds: string[]) => void;
+  uninvite: (eventId: string, clientId: string) => void;
+  /** Answer an invite. Returns an error message if the event is full or cancelled. */
+  rsvp: (eventId: string, status: Exclude<Rsvp, 'invited'>, note?: string) => string | undefined;
   /** Someone's profile photo URL, if they have one. */
   photoOf: (id: string) => string | undefined;
   /** Set my own photo locally after uploading (`path` is its storage path, for live accounts), or clear it. */
@@ -169,6 +188,8 @@ type Store = {
 
   conversationWith: (instructorId: string, clientId: string) => Conversation;
   sendMessage: (conversationId: string, body: string) => void;
+  /** Instructor: send the same message to several clients, each in their own chat (for event updates and nudges). */
+  messageClients: (clientIds: string[], body: string) => void;
 
   instructor: (id: string) => Instructor | undefined;
   studio: (id: string) => Studio | undefined;
@@ -251,6 +272,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [stories, setStories] = useState<Story[]>(() => buildStories(buildClasses(now), now));
   const [reviews, setReviews] = useState<Review[]>(() => buildReviews(buildClasses(now), now));
   const [photos, setPhotos] = useState<Record<string, string>>({});
+  const [events, setEvents] = useState<ZomiEvent[]>(() => buildEvents(now).events);
+  const [invites, setInvites] = useState<EventInvite[]>(() => buildEvents(now).invites);
   // Live accounts: the storage path of my current photo, so a new one can replace it.
   const myPhotoPath = useRef<string | null>(null);
   const [seenStories, setSeenStories] = useState<Set<string>>(() => new Set());
@@ -295,6 +318,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       myPhotoPath.current = profile.avatar_path ?? null;
       setStories(d.stories);
       setReviews(d.reviews);
+      setEvents(d.events);
+      setInvites(d.invites);
       setPhotos(d.photos);
       setSeenStories(d.seenStories);
       setStoryViewCounts(d.storyViewCounts);
@@ -325,6 +350,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setBlockedSet(new Set());
     setStories([]);
     setReviews([]);
+    setEvents([]);
+    setInvites([]);
     setPhotos({});
     setSeenStories(new Set());
     setStoryViewCounts({});
@@ -415,6 +442,65 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       deleteReview(classId) {
         setReviews((prev) => prev.filter((r) => !(r.classId === classId && r.clientId === meId)));
         save(() => db.deleteReview(classId, meId), 'that');
+      },
+      events: events
+        .filter((e) => (e.instructorId === meId || invites.some((i) => i.eventId === e.id && i.clientId === meId)) && !blocked.has(e.instructorId))
+        .sort((a, b) => a.startsAt.localeCompare(b.startsAt)),
+      event: (id) => events.find((e) => e.id === id),
+      invitesFor: (eventId) => {
+        const ev = events.find((e) => e.id === eventId);
+        return invites.filter((i) => i.eventId === eventId && (ev?.instructorId === meId || i.clientId === meId));
+      },
+      myInvite: (eventId) => invites.find((i) => i.eventId === eventId && i.clientId === meId),
+      saveEvent(input) {
+        const existing = input.id ? events.find((e) => e.id === input.id) : undefined;
+        const ev: ZomiEvent = {
+          ...input,
+          id: existing?.id ?? newId('ev'),
+          instructorId: meId,
+          goingCount: existing?.goingCount ?? 0,
+          createdAt: existing?.createdAt ?? new Date().toISOString(),
+        };
+        setEvents((prev) => [...prev.filter((e) => e.id !== ev.id), ev]);
+        save(() => db.saveEvent(ev), 'your event');
+        return ev.id;
+      },
+      cancelEvent(id) {
+        setEvents((prev) => prev.map((e) => (e.id === id ? { ...e, cancelled: true } : e)));
+        save(() => db.cancelEvent(id), 'that');
+      },
+      deleteEvent(id) {
+        setEvents((prev) => prev.filter((e) => e.id !== id));
+        setInvites((prev) => prev.filter((i) => i.eventId !== id));
+        save(() => db.deleteEvent(id), 'that');
+      },
+      inviteToEvent(eventId, clientIds) {
+        const have = new Set(invites.filter((i) => i.eventId === eventId).map((i) => i.clientId));
+        const fresh = clientIds.filter((c) => !have.has(c) && !blocked.has(c));
+        if (!fresh.length) return;
+        const stamp = new Date().toISOString();
+        setInvites((prev) => [...prev, ...fresh.map((clientId) => ({ eventId, clientId, status: 'invited' as const, invitedAt: stamp }))]);
+        save(() => db.invite(eventId, fresh), 'those invites');
+      },
+      uninvite(eventId, clientId) {
+        const was = invites.find((i) => i.eventId === eventId && i.clientId === clientId);
+        setInvites((prev) => prev.filter((i) => !(i.eventId === eventId && i.clientId === clientId)));
+        if (was?.status === 'going') setEvents((prev) => prev.map((e) => (e.id === eventId ? { ...e, goingCount: Math.max(0, e.goingCount - 1) } : e)));
+        save(() => db.uninvite(eventId, clientId), 'that');
+      },
+      rsvp(eventId, status, note) {
+        const ev = events.find((e) => e.id === eventId);
+        const mine = invites.find((i) => i.eventId === eventId && i.clientId === meId);
+        if (!ev || !mine) return 'That invite is gone.';
+        if (ev.cancelled) return 'That event was cancelled.';
+        const joining = status === 'going' && mine.status !== 'going';
+        const leaving = status !== 'going' && mine.status === 'going';
+        if (joining && ev.capacity && ev.goingCount >= ev.capacity) return 'That event is full.';
+        const text = note?.trim() || undefined;
+        setInvites((prev) => prev.map((i) => (i === mine ? { ...i, status, note: text, respondedAt: new Date().toISOString() } : i)));
+        if (joining || leaving) setEvents((prev) => prev.map((e) => (e.id === eventId ? { ...e, goingCount: e.goingCount + (joining ? 1 : -1) } : e)));
+        save(() => db.rsvp(eventId, meId, status, text), 'your answer');
+        return undefined;
       },
       photoOf: (id) => photos[id] ?? instructorById.get(id)?.photoUrl ?? clients.find((c) => c.id === id)?.photoUrl,
       setMyPhoto(url, path) {
@@ -841,6 +927,26 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         );
       },
 
+      messageClients(clientIds, body) {
+        const text = body.trim();
+        if (!text || !clientIds.length) return;
+        const stamp = new Date().toISOString();
+        const touched: Conversation[] = clientIds
+          .filter((id) => !blocked.has(id))
+          .map((clientId) => {
+            const conv = conversations.find((c) => c.instructorId === meId && c.clientId === clientId) ?? {
+              id: live ? uuid() : `conv-${meId}-${clientId}`,
+              instructorId: meId,
+              clientId,
+              messages: [],
+            };
+            const msgId = newId('m');
+            save(() => sendInConversation(conv, msgId, text), 'your message');
+            return { ...conv, messages: [...conv.messages, { id: msgId, senderId: meId, body: text, sentAt: stamp }] };
+          });
+        setConversations((prev) => [...prev.filter((c) => !touched.some((t) => t.id === c.id)), ...touched]);
+      },
+
       instructor: (id) => instructorById.get(id),
       studio: (id) => studioById.get(id),
     };
@@ -855,6 +961,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     blocked,
     stories,
     reviews,
+    events,
+    invites,
     photos,
     seenStories,
     storyViewCounts,

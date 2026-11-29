@@ -4,7 +4,23 @@
  * today so the schedule always looks current.
  */
 import { addDays, startOfDay } from '@/lib/dates';
-import type { AttendanceEntry, SubRequest, Birthday, ClassSession, Client, Conversation, Instructor, Post, Review, Story, Studio, Style } from '@/lib/types';
+import type {
+  AttendanceEntry,
+  SubRequest,
+  Birthday,
+  ClassSession,
+  Client,
+  Conversation,
+  EventInvite,
+  Instructor,
+  Post,
+  Review,
+  Rsvp,
+  Story,
+  Studio,
+  Style,
+  ZomiEvent,
+} from '@/lib/types';
 
 export const ME_CLIENT_ID = 'me';
 export const ME_INSTRUCTOR_ID = 'maya';
@@ -300,6 +316,79 @@ export function buildReviews(classes: ClassSession[], now = new Date()): Review[
     r('rv4', barre, 'k1', 5, undefined, 4),
     r('rv5', barre, 'k3', 4, 'Early but worth it.', 5),
   ].filter((x): x is Review => !!x);
+}
+
+/** Sample events: Maya's run club (Lo hasn't answered), Jordan's 90s night (Lo's going), and Maya's brunch last week. */
+export function buildEvents(now = new Date()): { events: ZomiEvent[]; invites: EventInvite[] } {
+  const at = (days: number, h: number, m = 0) => {
+    const d = new Date(now);
+    d.setDate(d.getDate() + days);
+    d.setHours(h, m, 0, 0);
+    return d.toISOString();
+  };
+  const events: ZomiEvent[] = [
+    {
+      id: 'ev1',
+      instructorId: 'maya',
+      title: 'Sunday Run Club + Coffee',
+      description:
+        'Easy 5K loop around Wash Park, every pace welcome, then coffee on me at Steam. Bring a friend if you want, just tell me so I can count heads.',
+      startsAt: at(7, 8),
+      endsAt: at(7, 9, 30),
+      locationName: 'Wash Park boathouse',
+      address: '701 S Franklin St, Denver',
+      capacity: 15,
+      goingCount: 2,
+      createdAt: at(-2, 19),
+    },
+    {
+      id: 'ev2',
+      instructorId: 'jordan',
+      title: 'Throwback Ride: 90s Night',
+      description: 'A 60 minute ride to nothing but 90s hits. Dress the part. Prizes for best outfit.',
+      startsAt: at(12, 18, 30),
+      endsAt: at(12, 19, 30),
+      locationName: 'Ride Denver',
+      address: '1550 Platte St, Denver',
+      linkUrl: 'https://example.com/90s-night',
+      capacity: 40,
+      goingCount: 23,
+      createdAt: at(-4, 12),
+    },
+    {
+      id: 'ev3',
+      instructorId: 'maya',
+      title: 'Pilates & Mimosas Brunch',
+      description: 'A 45 minute mat class on the patio, then brunch.',
+      startsAt: at(-6, 10),
+      endsAt: at(-6, 12),
+      locationName: 'Lumen Reformer patio',
+      goingCount: 3,
+      createdAt: at(-20, 9),
+    },
+  ];
+  const inv = (eventId: string, clientId: string, status: Rsvp, daysAgo: number, note?: string): EventInvite => ({
+    eventId,
+    clientId,
+    status,
+    note,
+    invitedAt: at(-daysAgo, 19),
+    respondedAt: status === 'invited' ? undefined : at(-daysAgo + 1, 8),
+  });
+  const invites: EventInvite[] = [
+    inv('ev1', 'me', 'invited', 2),
+    inv('ev1', 'k1', 'going', 2, 'Bringing my sister!'),
+    inv('ev1', 'k3', 'going', 2),
+    inv('ev1', 'k2', 'maybe', 2, 'Depends on my long run'),
+    inv('ev1', 'k4', 'declined', 2, 'Out of town, next time!'),
+    inv('ev1', 'k5', 'invited', 2),
+    inv('ev2', 'me', 'going', 4),
+    inv('ev3', 'me', 'going', 20),
+    inv('ev3', 'k1', 'going', 20),
+    inv('ev3', 'k6', 'going', 20),
+    inv('ev3', 'k7', 'declined', 20),
+  ];
+  return { events, invites };
 }
 
 /** Sample stories, posted over the last few hours (they'd vanish after 24). */

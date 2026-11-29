@@ -8,6 +8,7 @@ import { InstructorClassActions } from '@/components/instructor-class-actions';
 import { MyClassesPanel } from '@/components/my-classes';
 import { PostIdeaCard } from '@/components/post-idea-card';
 import { PreviewSwitch } from '@/components/preview-switch';
+import { MyEvents, MyInvites } from '@/components/events';
 import { RateLastClass, RatingSummary } from '@/components/reviews';
 import { SetupGuide } from '@/components/setup-guide';
 import { MyStoryRow, StoryTray } from '@/components/stories';
@@ -129,6 +130,7 @@ function ClientHome() {
       }>
       <PreviewSwitch />
       <StoryTray />
+      <MyInvites />
       <RateLastClass />
       <SetupGuide />
       <View style={styles.segment}>
@@ -533,8 +535,17 @@ function InstructorWeek() {
               onPress={() => router.push('/post/new')}
               style={{ flex: 1 }}
             />
+            <Button
+              kind="outline"
+              icon="calendar-number-outline"
+              label="Event"
+              accessibilityLabel="New event"
+              onPress={() => router.push('/event/new')}
+              style={{ flex: 1 }}
+            />
           </View>
           <MyStoryRow />
+          <MyEvents hideEmpty />
           <PostIdeaCard myClasses={store.classes.filter((c) => c.instructorId === me.id || c.subInstructorId === me.id)} />
         </>
       ) : null}

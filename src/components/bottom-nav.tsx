@@ -14,7 +14,7 @@ export function navItems(isInstructor: boolean): Item[] {
   return isInstructor
     ? [
         { label: 'My week', href: '/', icon: 'home-outline' },
-        { label: 'Followers', href: '/activity', icon: 'people-outline' },
+        { label: 'Clients', href: '/activity', icon: 'people-outline' },
         { label: 'Messages', href: '/messages', icon: 'chatbubbles-outline' },
         { label: 'Me', href: '/me', icon: 'person-circle-outline' },
       ]
@@ -37,12 +37,7 @@ export function BottomNav() {
     <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, Spacing.sm) }]}>
       <View style={styles.inner}>
         {navItems(store.role === 'instructor').map((item) => (
-          <Pressable
-            key={item.label}
-            onPress={() => router.navigate(item.href)}
-            accessibilityRole="tab"
-            accessibilityLabel={item.label}
-            style={styles.item}>
+          <Pressable key={item.label} onPress={() => router.navigate(item.href)} accessibilityRole="tab" accessibilityLabel={item.label} style={styles.item}>
             <View style={styles.rule} />
             <Icon name={item.icon} size={20} color="textSecondary" />
             <Text variant="eyebrow" color="textSecondary" style={{ fontSize: 10, letterSpacing: 1 }}>

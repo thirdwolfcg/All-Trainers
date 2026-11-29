@@ -21,6 +21,9 @@ import type {
   ReportReason,
   ReportTarget,
   Review,
+  Rsvp,
+  EventInvite,
+  ZomiEvent,
   Story,
   Studio,
   SubRequest,
@@ -84,6 +87,9 @@ export type LiveData = {
   photos: Record<string, string>;
   /** My reviews, and reviews of classes I taught. */
   reviews: Review[];
+  /** Events I made or was invited to, and their invites (instructors see all of theirs; clients only their own). */
+  events: ZomiEvent[];
+  invites: EventInvite[];
 };
 
 type Rows<T> = { data: T[] | null; error: { message: string } | null };
@@ -115,6 +121,8 @@ export async function loadLive(me: string, role: Role): Promise<LiveData> {
     storiesR,
     viewsR,
     reviewsR,
+    eventsR,
+    invitesR,
   ] = await Promise.all([
     supabase.from('profiles').select('id, role, display_name, handle, bio, styles, neighborhood, instagram_handle, tiktok_handle, avatar_path'),
     supabase.from('studios').select('id, name, neighborhood, address'),
@@ -154,6 +162,13 @@ export async function loadLive(me: string, role: Role): Promise<LiveData> {
       .select('id, class_id, client_id, instructor_id, rating, comment, created_at, updated_at')
       .order('created_at', { ascending: false })
       .limit(1000),
+    supabase
+      .from('events')
+      .select('id, instructor_id, title, description, starts_at, ends_at, location_name, address, link_url, capacity, going_count, cancelled_at, created_at')
+      .gte('starts_at', since)
+      .order('starts_at')
+      .limit(500),
+    supabase.from('event_invites').select('event_id, client_id, status, note, invited_at, responded_at').limit(5000),
   ]);
 
   const profiles = rows(profilesR, 'profiles');
@@ -347,6 +362,29 @@ export async function loadLive(me: string, role: Role): Promise<LiveData> {
       comment: r.comment ?? undefined,
       createdAt: new Date(r.created_at).toISOString(),
       updatedAt: new Date(r.updated_at).toISOString(),
+    })),
+    events: rows(eventsR, 'events').map((e) => ({
+      id: e.id,
+      instructorId: e.instructor_id,
+      title: e.title,
+      description: e.description ?? undefined,
+      startsAt: new Date(e.starts_at).toISOString(),
+      endsAt: e.ends_at ? new Date(e.ends_at).toISOString() : undefined,
+      locationName: e.location_name ?? undefined,
+      address: e.address ?? undefined,
+      linkUrl: e.link_url ?? undefined,
+      capacity: e.capacity ?? undefined,
+      goingCount: e.going_count ?? 0,
+      cancelled: !!e.cancelled_at,
+      createdAt: new Date(e.created_at).toISOString(),
+    })),
+    invites: rows(invitesR, 'event invites').map((i) => ({
+      eventId: i.event_id,
+      clientId: i.client_id,
+      status: i.status as Rsvp,
+      note: i.note ?? undefined,
+      invitedAt: new Date(i.invited_at).toISOString(),
+      respondedAt: i.responded_at ? new Date(i.responded_at).toISOString() : undefined,
     })),
   };
 }
@@ -620,6 +658,49 @@ export const db = {
   },
   async deleteReview(classId: string, me: string): Promise<Err> {
     return err(await supabase.from('class_reviews').delete().eq('class_id', classId).eq('client_id', me));
+  },
+  async saveEvent(e: ZomiEvent): Promise<Err> {
+    return err(
+      await supabase.from('events').upsert({
+        id: e.id,
+        title: e.title,
+        description: e.description || null,
+        starts_at: e.startsAt,
+        ends_at: e.endsAt ?? null,
+        location_name: e.locationName || null,
+        address: e.address || null,
+        link_url: e.linkUrl || null,
+        capacity: e.capacity ?? null,
+      }),
+    );
+  },
+  async cancelEvent(id: string): Promise<Err> {
+    return err(await supabase.from('events').update({ cancelled_at: new Date().toISOString() }).eq('id', id));
+  },
+  async deleteEvent(id: string): Promise<Err> {
+    return err(await supabase.from('events').delete().eq('id', id));
+  },
+  async invite(eventId: string, clientIds: string[]): Promise<Err> {
+    if (!clientIds.length) return undefined;
+    return err(
+      await supabase.from('event_invites').upsert(
+        clientIds.map((c) => ({ event_id: eventId, client_id: c })),
+        { onConflict: 'event_id,client_id', ignoreDuplicates: true },
+      ),
+    );
+  },
+  async uninvite(eventId: string, clientId: string): Promise<Err> {
+    return err(await supabase.from('event_invites').delete().eq('event_id', eventId).eq('client_id', clientId));
+  },
+  async rsvp(eventId: string, me: string, status: Rsvp, note?: string): Promise<Err> {
+    const r = await supabase
+      .from('event_invites')
+      .update({ status, note: note || null })
+      .eq('event_id', eventId)
+      .eq('client_id', me);
+    if (r.error?.message.includes('event_full')) return 'That event just filled up.';
+    if (r.error?.message.includes('event_cancelled')) return 'That event was cancelled.';
+    return err(r);
   },
   /** Point my profile at a new photo (or none), then remove the old file. */
   async setAvatar(me: string, path: string | null, oldPath?: string | null): Promise<Err> {

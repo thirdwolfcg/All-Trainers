@@ -27,7 +27,36 @@ export type Story = {
   expiresAt: string; // ISO
 };
 
-export type ReportTarget = 'post' | 'profile' | 'message' | 'class' | 'story' | 'review';
+export type ReportTarget = 'post' | 'profile' | 'message' | 'class' | 'story' | 'review' | 'event';
+
+/** An event an instructor invites clients to: a run club, a pop up, a workshop, a brunch. */
+export type ZomiEvent = {
+  id: string;
+  instructorId: string;
+  title: string;
+  description?: string;
+  startsAt: string; // ISO
+  endsAt?: string; // ISO
+  locationName?: string;
+  address?: string;
+  linkUrl?: string;
+  /** Most people who can say Going. */
+  capacity?: number;
+  goingCount: number;
+  cancelled?: boolean;
+  createdAt: string;
+};
+
+export type Rsvp = 'invited' | 'going' | 'maybe' | 'declined';
+
+export type EventInvite = {
+  eventId: string;
+  clientId: string;
+  status: Rsvp;
+  note?: string;
+  invitedAt: string;
+  respondedAt?: string;
+};
 export type ReportReason = 'spam' | 'harassment' | 'inappropriate' | 'impersonation' | 'safety' | 'other';
 
 export const KNOWN_STYLES = ['pilates', 'yoga', 'cycle', 'barre', 'strength', 'hiit', 'dance'] as const;

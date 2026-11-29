@@ -46,7 +46,7 @@ export default function TabLayout() {
           <TabTrigger name="feed" href="/feed" style={{ display: 'none' }} />
           {isInstructor ? (
             <TabTrigger name="activity" href="/activity" asChild>
-              <TabButton label="Followers" icon="people-outline" activeIcon="people" />
+              <TabButton label="Clients" icon="people-outline" activeIcon="people" />
             </TabTrigger>
           ) : (
             <TabTrigger name="discover" href="/discover" asChild>

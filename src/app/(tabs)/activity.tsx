@@ -1,11 +1,13 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
+
+import { MyEvents } from '@/components/events';
 import { StyleSheet, TextInput, View } from 'react-native';
 
 import { BirthdayCard } from '@/components/birthday-card';
 import { MyClassesPanel } from '@/components/my-classes';
 import { Screen } from '@/components/screen';
-import { Avatar, Row, Chip, Icon, Text } from '@/components/ui';
+import { Avatar, Row, Chip, Icon, SectionHeader, Text } from '@/components/ui';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { daysUntilBirthday, sinceLabel } from '@/lib/dates';
 import { useStore } from '@/lib/store';
@@ -32,35 +34,38 @@ function ClientList() {
   const rows = store.clients
     .map((c) => {
       const visits = store.attendance.filter((a) => a.clientId === c.id && a.instructorId === store.meId);
-      const last = visits.map((v) => v.date).sort().at(-1);
+      const last = visits
+        .map((v) => v.date)
+        .sort()
+        .at(-1);
       return { client: c, count: visits.length, last };
     })
     .filter((r) => r.client.name.toLowerCase().includes(query.trim().toLowerCase()))
     .sort((a, b) => b.count - a.count);
 
   return (
-    <Screen eyebrow="Your people" title="Followers" subtitle={`${store.clients.length} ${store.clients.length === 1 ? 'person follows' : 'people follow'} you. Everyone who follows you lands here automatically.`}>
-      <Tip id="tip-followers" text="Everyone who follows you. Tap a name for their birthday, class history and your private notes." pointer="none" />
+    <Screen
+      eyebrow="Your people"
+      title="Clients"
+      subtitle={`${store.clients.length} ${store.clients.length === 1 ? 'person follows' : 'people follow'} you. Everyone who follows you lands here automatically.`}>
+      <Tip
+        id="tip-followers"
+        text="Everyone who follows you. Tap a name for their birthday, class history, events and your private notes. Make an event and invite them right here."
+        pointer="none"
+      />
       <BirthdayCard />
+      <MyEvents />
+      <SectionHeader title="Everyone" />
       <View style={styles.search}>
         <Icon name="search" size={18} color="textMuted" />
-        <TextInput
-          value={query}
-          onChangeText={setQuery}
-          placeholder="Search followers"
-          placeholderTextColor={Colors.textMuted}
-          style={styles.searchInput}
-        />
+        <TextInput value={query} onChangeText={setQuery} placeholder="Search followers" placeholderTextColor={Colors.textMuted} style={styles.searchInput} />
       </View>
 
       <View>
         {rows.map(({ client, count, last }) => {
           const bday = client.birthday ? daysUntilBirthday(client.birthday) : null;
           return (
-            <Row
-              key={client.id}
-              onPress={() => router.push({ pathname: '/client/[id]', params: { id: client.id } })}
-              style={styles.clientRow}>
+            <Row key={client.id} onPress={() => router.push({ pathname: '/client/[id]', params: { id: client.id } })} style={styles.clientRow}>
               <Avatar name={client.name} size={46} uri={store.photoOf(client.id)} />
               <View style={{ flex: 1, gap: 4 }}>
                 <Text variant="heading">{clientName(client.name)}</Text>
@@ -70,9 +75,7 @@ function ClientList() {
                 </Text>
                 <View style={styles.tagRow}>
                   {client.isPremium ? <Chip label="Premium" icon="diamond-outline" tone="blush" /> : null}
-                  {bday !== null && bday <= 7 ? (
-                    <Chip label={bday === 0 ? 'Birthday today' : `Bday in ${bday}d`} icon="gift-outline" tone="warn" />
-                  ) : null}
+                  {bday !== null && bday <= 7 ? <Chip label={bday === 0 ? 'Birthday today' : `Bday in ${bday}d`} icon="gift-outline" tone="warn" /> : null}
                 </View>
               </View>
               <Icon name="chevron-forward" size={18} color="textMuted" />

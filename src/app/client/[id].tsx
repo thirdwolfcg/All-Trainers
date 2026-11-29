@@ -1,7 +1,8 @@
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
+import { RSVP_LABEL, isPastEvent } from '@/components/events';
 import { SafetyMenu } from '@/components/safety-menu';
 import { Screen } from '@/components/screen';
 import { Avatar, Button, Card, Chip, EmptyState, Icon, Text } from '@/components/ui';
@@ -9,6 +10,7 @@ import { Colors, Radius, Spacing } from '@/constants/theme';
 import { birthdayLabel, daysUntilBirthday, sinceLabel } from '@/lib/dates';
 import { useStore } from '@/lib/store';
 import { clientName } from '@/lib/names';
+import { useToast } from '@/lib/toast';
 
 export default function ClientDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -110,6 +112,8 @@ export default function ClientDetail() {
           </Card>
         ) : null}
 
+        <ClientEvents clientId={client.id} first={client.name.split(' ')[0]} />
+
         <Text variant="heading" style={{ marginBottom: Spacing.sm }}>
           Your notes
         </Text>
@@ -151,3 +155,49 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.sm,
   },
 });
+
+/** This client's answers to my events, and one-tap invites to upcoming ones they're not on yet. */
+function ClientEvents({ clientId, first }: { clientId: string; first: string }) {
+  const store = useStore();
+  const toast = useToast();
+  const mine = store.events.filter((e) => e.instructorId === store.meId);
+  const theirs = mine.map((e) => ({ e, inv: store.invitesFor(e.id).find((i) => i.clientId === clientId) })).filter((x) => x.inv);
+  const open = mine.filter((e) => !isPastEvent(e) && !e.cancelled && !theirs.some((x) => x.e.id === e.id));
+  if (!theirs.length && !open.length) return null;
+  const went = theirs.filter((x) => x.inv?.status === 'going' && isPastEvent(x.e)).length;
+  return (
+    <Card tone="plain" style={{ gap: Spacing.sm, marginBottom: Spacing.xl }}>
+      <Text variant="eyebrow" color="textSecondary">
+        Events{went ? ` · came to ${went}` : ''}
+      </Text>
+      {theirs.map(({ e, inv }) => (
+        <Pressable key={e.id} style={styles.row} onPress={() => router.push({ pathname: '/event/[id]', params: { id: e.id } })} accessibilityRole="link">
+          <Icon name="calendar-number-outline" size={16} color="textSecondary" />
+          <Text variant="body" style={{ flex: 1 }} numberOfLines={1}>
+            {e.title}
+          </Text>
+          <Text variant="smallStrong" color={inv?.status === 'going' ? 'mintDeep' : 'textSecondary'}>
+            {inv?.status === 'going' && isPastEvent(e) ? 'Came' : RSVP_LABEL[inv?.status ?? 'invited']}
+          </Text>
+        </Pressable>
+      ))}
+      {open.map((e) => (
+        <View key={e.id} style={styles.row}>
+          <Icon name="add-circle-outline" size={16} color="primary" />
+          <Text variant="body" style={{ flex: 1 }} numberOfLines={1}>
+            {e.title}
+          </Text>
+          <Button
+            size="sm"
+            kind="outline"
+            label="Invite"
+            onPress={() => {
+              store.inviteToEvent(e.id, [clientId]);
+              toast(`Invited ${first} to ${e.title}.`);
+            }}
+          />
+        </View>
+      ))}
+    </Card>
+  );
+}

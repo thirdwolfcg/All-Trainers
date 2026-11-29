@@ -57,7 +57,18 @@ function Picker({ value, onChange }: { value: string; onChange: (t: string) => v
  * When the class starts and ends, in one place. The length comes from the two.
  * Changing the start keeps the length; changing the end changes the length.
  */
-export function TimeRange({ start, minutes, onChange }: { start: string; minutes: number; onChange: (start: string, minutes: number) => void }) {
+export function TimeRange({
+  start,
+  minutes,
+  onChange,
+  noun = 'class',
+}: {
+  start: string;
+  minutes: number;
+  onChange: (start: string, minutes: number) => void;
+  /** What's being timed, for the hint line ("1 hr 30 min event"). */
+  noun?: string;
+}) {
   const [open, setOpen] = useState<'start' | 'end' | null>(null);
   const [error, setError] = useState<string>();
   const end = fromMins(toMins(start) + minutes);
@@ -94,7 +105,7 @@ export function TimeRange({ start, minutes, onChange }: { start: string; minutes
         {box('end', 'Ends', end)}
       </View>
       <Text variant="small" color={error ? 'blushDeep' : 'textSecondary'} style={{ marginTop: Spacing.sm }}>
-        {error ?? `${lengthText(minutes)} class. Tap a time to change it.`}
+        {error ?? `${lengthText(minutes)} ${noun}. Tap a time to change it.`}
       </Text>
       {open === 'start' ? (
         <Picker
