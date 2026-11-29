@@ -32,7 +32,7 @@ export default function MyQr() {
     <>
       <Screen back title="My QR code">
         <View style={styles.card}>
-          <Avatar name={me.name} size={56} />
+          <Avatar name={me.name} size={56} uri={store.photoOf(me.id)} />
           <Text variant="title" align="center">
             {me.name}
           </Text>

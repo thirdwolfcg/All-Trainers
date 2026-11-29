@@ -4,7 +4,7 @@
  * today so the schedule always looks current.
  */
 import { addDays, startOfDay } from '@/lib/dates';
-import type { AttendanceEntry, SubRequest, Birthday, ClassSession, Client, Conversation, Instructor, Post, Story, Studio, Style } from '@/lib/types';
+import type { AttendanceEntry, SubRequest, Birthday, ClassSession, Client, Conversation, Instructor, Post, Review, Story, Studio, Style } from '@/lib/types';
 
 export const ME_CLIENT_ID = 'me';
 export const ME_INSTRUCTOR_ID = 'maya';
@@ -176,6 +176,10 @@ const slots: Slot[] = [
   { instructorId: 'theo', studioId: 'forge', title: 'Full Body Strength', style: 'strength', dayOffset: 4, hour: 6, minute: 30 },
   { instructorId: 'sasha', studioId: 'pointe', title: 'Barre Classic', style: 'barre', dayOffset: 2, hour: 9 },
   { instructorId: 'sasha', studioId: 'pointe', title: 'Pop Sculpt', style: 'dance', dayOffset: 4, hour: 12, duration: 45, status: 'sub_needed' }, // Sasha asked Maya to cover
+  // Classes that already happened, so there is something to rate and review. Kept last so the ids above don't shift.
+  { instructorId: 'maya', studioId: 'lumen', title: 'Reformer Flow', style: 'pilates', dayOffset: -2, hour: 17, minute: 30 },
+  { instructorId: 'jordan', studioId: 'spoke', title: 'Throwback Ride', style: 'cycle', dayOffset: -1, hour: 18, duration: 45 },
+  { instructorId: 'maya', studioId: 'pointe', title: 'Barre Burn', style: 'barre', dayOffset: -4, hour: 6 },
 ];
 
 export function buildClasses(now = new Date()): ClassSession[] {
@@ -281,6 +285,23 @@ function bdayIn(days: number, now = new Date()): Birthday {
   return { month: d.getMonth() + 1, day: d.getDate() };
 }
 
+/** Sample class reviews: other clients rated Maya's past classes, and Lo rated one (her Throwback Ride is still waiting). */
+export function buildReviews(classes: ClassSession[], now = new Date()): Review[] {
+  const past = (who: string, title: string) => classes.find((c) => c.instructorId === who && c.title === title && new Date(c.startsAt) < now);
+  const flow = past('maya', 'Reformer Flow');
+  const barre = past('maya', 'Barre Burn');
+  const at = (c: ClassSession | undefined, hrs: number) => new Date(new Date(c?.startsAt ?? now).getTime() + hrs * 3600000).toISOString();
+  const r = (id: string, c: ClassSession | undefined, clientId: string, rating: number | undefined, comment: string | undefined, hrs: number): Review | null =>
+    c ? { id, classId: c.id, clientId, instructorId: c.instructorId, rating, comment, createdAt: at(c, hrs), updatedAt: at(c, hrs) } : null;
+  return [
+    r('rv1', flow, 'me', 5, 'That playlist!! And the cues on the long stretch were so clear.', 2),
+    r('rv2', flow, 'k1', 5, 'Best Reformer Flow in Denver, no notes.', 1),
+    r('rv3', flow, 'k2', 4, 'Loved it. A little fast for me on the footwork, maybe one easier option?', 3),
+    r('rv4', barre, 'k1', 5, undefined, 4),
+    r('rv5', barre, 'k3', 4, 'Early but worth it.', 5),
+  ].filter((x): x is Review => !!x);
+}
+
 /** Sample stories, posted over the last few hours (they'd vanish after 24). */
 export function buildStories(classes: ClassSession[], now = new Date()): Story[] {
   const hrs = (n: number) => new Date(now.getTime() - n * 3600000);
@@ -373,11 +394,15 @@ export function buildAttendance(now = new Date()): AttendanceEntry[] {
     ['k5', 'maya', 'lumen', 23],
     ['k7', 'maya', 'pointe', 75],
   ];
+  // Lo's two most recent classes are tied to the past sample classes (c17 Reformer Flow, c18 Throwback Ride), so she can rate them.
+  const linked: Record<string, string> = { 'me-maya-2': 'c17', 'me-jordan-1': 'c18' };
+  rows.push(['me', 'jordan', 'spoke', 1]);
   return rows.map(([clientId, instructorId, studioId, ago], i) => ({
     id: `a${i + 1}`,
     clientId,
     instructorId,
     studioId,
+    classId: linked[`${clientId}-${instructorId}-${ago}`],
     date: daysAgo(ago, now),
     source: 'client' as const,
   }));

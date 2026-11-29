@@ -66,7 +66,7 @@ export function SubSheet({ session, open, onClose }: { session: ClassSession; op
               const status = statusFor(c.id);
               return (
                 <View key={c.id} style={styles.person}>
-                  <Avatar name={c.name} size={44} />
+                  <Avatar name={c.name} size={44} uri={store.photoOf(c.id)} />
                   <View style={{ flex: 1, gap: 2 }}>
                     <Text variant="bodyStrong">{c.name}</Text>
                     <Text variant="small" color="textSecondary">

@@ -61,7 +61,7 @@ function ClientList() {
               key={client.id}
               onPress={() => router.push({ pathname: '/client/[id]', params: { id: client.id } })}
               style={styles.clientRow}>
-              <Avatar name={client.name} size={46} />
+              <Avatar name={client.name} size={46} uri={store.photoOf(client.id)} />
               <View style={{ flex: 1, gap: 4 }}>
                 <Text variant="heading">{clientName(client.name)}</Text>
                 <Text variant="small" color="textSecondary">

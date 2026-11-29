@@ -34,6 +34,14 @@ export function SetupGuide() {
             href: '/schedule/new',
           },
           {
+            key: 'photo',
+            icon: 'camera-outline',
+            title: 'Add a profile photo',
+            why: 'Your face is your brand. People look for you before class.',
+            done: !!store.photoOf(me),
+            href: '/profile/edit',
+          },
+          {
             key: 'socials',
             icon: 'logo-instagram',
             title: 'Add your Instagram or TikTok',
@@ -74,6 +82,15 @@ export function SetupGuide() {
             why: 'Tap Booked it on any class. It lands in Your schedule on Home.',
             done: store.booked.size > 0 || store.attendance.some((a) => a.clientId === me),
             href: '/discover',
+          },
+          {
+            key: 'photo',
+            icon: 'camera-outline',
+            title: 'Add a profile photo',
+            why: 'So your instructors can put a face to your name.',
+            done: !!store.photoOf(me),
+            href: '/profile/edit',
+            optional: true,
           },
           {
             key: 'birthday',

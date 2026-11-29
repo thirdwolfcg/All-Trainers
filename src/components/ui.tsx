@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ComponentProps, ReactNode } from 'react';
 import {
+  Image,
   Pressable,
   StyleSheet,
   Text as RNText,
@@ -74,9 +75,7 @@ export function Button({ label, onPress, kind = 'primary', icon, size = 'md', di
         style,
       ]}>
       {icon ? <Icon name={icon} size={size === 'sm' ? 14 : 16} color={c.fg} /> : null}
-      <RNText style={[styles.buttonLabel, size === 'sm' && styles.buttonLabelSm, { color: Colors[c.fg] }]}>
-        {label.toUpperCase()}
-      </RNText>
+      <RNText style={[styles.buttonLabel, size === 'sm' && styles.buttonLabelSm, { color: Colors[c.fg] }]}>{label.toUpperCase()}</RNText>
     </Pressable>
   );
 }
@@ -139,6 +138,7 @@ export function Avatar({
   ring = false,
   square = false,
   plain = false,
+  uri,
 }: {
   name: string;
   size?: number;
@@ -146,7 +146,20 @@ export function Avatar({
   square?: boolean;
   /** White circle with purple initials, for use on tinted cards. */
   plain?: boolean;
+  /** Profile photo. Initials show when there isn't one. */
+  uri?: string;
 }) {
+  const shape = { width: size, height: square ? size * 1.25 : size, borderRadius: square ? Radius.sm : size / 2 };
+  if (uri) {
+    return (
+      <Image
+        source={{ uri }}
+        style={[shape, { backgroundColor: Colors.surface }, ring && { borderWidth: 1.5, borderColor: Colors.primary }]}
+        resizeMode="cover"
+        accessibilityLabel={name}
+      />
+    );
+  }
   const tint = plain ? { bg: Colors.background, fg: Colors.primary } : tintFor(name);
   const initials = name
     .split(' ')
@@ -155,13 +168,7 @@ export function Avatar({
     .map((p) => p[0]?.toUpperCase())
     .join('');
   return (
-    <View
-      style={[
-        styles.avatar,
-        { width: size, height: square ? size * 1.25 : size, borderRadius: square ? Radius.sm : size / 2, backgroundColor: tint.bg },
-        ring && { borderWidth: 1.5, borderColor: Colors.primary },
-      ]}
-      accessibilityLabel={name}>
+    <View style={[styles.avatar, shape, { backgroundColor: tint.bg }, ring && { borderWidth: 1.5, borderColor: Colors.primary }]} accessibilityLabel={name}>
       <RNText style={{ color: tint.fg, fontFamily: FontFamily.serif, fontSize: size * 0.38 }}>{initials}</RNText>
     </View>
   );
@@ -259,11 +266,7 @@ export function Field({ label, hint, error, ...input }: TextInputProps & { label
       <Text variant="eyebrow" color="textSecondary">
         {label}
       </Text>
-      <TextInput
-        placeholderTextColor={Colors.textMuted}
-        {...input}
-        style={[styles.input, error ? { borderColor: Colors.blushDeep } : null, input.style]}
-      />
+      <TextInput placeholderTextColor={Colors.textMuted} {...input} style={[styles.input, error ? { borderColor: Colors.blushDeep } : null, input.style]} />
       {error ? (
         <Text variant="small" color="blushDeep">
           {error}

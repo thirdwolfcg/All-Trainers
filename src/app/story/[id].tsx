@@ -120,7 +120,7 @@ export default function StoryViewer() {
             }}
             accessibilityRole="link"
             accessibilityLabel={`${instructor.name}, posted ${relativeTime(story.createdAt)}`}>
-            <Avatar name={instructor.name} size={32} />
+            <Avatar name={instructor.name} size={32} uri={store.photoOf(instructor.id)} />
             <Text variant="smallStrong" color={story.imageUrl ? 'onPrimary' : undefined} style={!story.imageUrl && { color: colors.fg }}>
               {isMine ? 'Your story' : instructor.name}
             </Text>

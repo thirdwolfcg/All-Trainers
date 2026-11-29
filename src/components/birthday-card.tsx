@@ -32,7 +32,7 @@ export function BirthdayCard() {
               onPress={() => router.push({ pathname: '/client/[id]', params: { id: c.id } })}
               accessibilityRole="link"
               accessibilityLabel={`Open ${clientName(c.name)}'s profile`}>
-              <Avatar name={c.name} size={32} plain />
+              <Avatar name={c.name} size={32} plain uri={store.photoOf(c.id)} />
               <Text variant="body" style={{ flex: 1 }}>
                 <Text variant="bodyStrong" style={{ textDecorationLine: 'underline' }}>
                   {clientName(c.name)}

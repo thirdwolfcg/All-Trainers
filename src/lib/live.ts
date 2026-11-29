@@ -20,6 +20,7 @@ import type {
   SpotOffer,
   ReportReason,
   ReportTarget,
+  Review,
   Story,
   Studio,
   SubRequest,
@@ -40,6 +41,13 @@ export function uuid(): string {
 }
 
 export const POST_PHOTOS_BUCKET = 'post-photos';
+export const AVATARS_BUCKET = 'avatars';
+
+/** Public URL for a profile photo path. A changed photo gets a new path, so caches never show an old one. */
+export function avatarUrl(path: string | null | undefined): string | undefined {
+  if (!path) return undefined;
+  return supabase.storage.from(AVATARS_BUCKET).getPublicUrl(path).data.publicUrl;
+}
 
 export function photoUrl(path: string | null | undefined): string | undefined {
   if (!path) return undefined;
@@ -72,6 +80,10 @@ export type LiveData = {
   storyViewCounts: Record<string, number>;
   /** Display names for everyone we've seen, for messages and spot offers. */
   names: Record<string, string>;
+  /** Profile photo URLs by person. */
+  photos: Record<string, string>;
+  /** My reviews, and reviews of classes I taught. */
+  reviews: Review[];
 };
 
 type Rows<T> = { data: T[] | null; error: { message: string } | null };
@@ -102,8 +114,9 @@ export async function loadLive(me: string, role: Role): Promise<LiveData> {
     blocksR,
     storiesR,
     viewsR,
+    reviewsR,
   ] = await Promise.all([
-    supabase.from('profiles').select('id, role, display_name, handle, bio, styles, neighborhood, instagram_handle, tiktok_handle'),
+    supabase.from('profiles').select('id, role, display_name, handle, bio, styles, neighborhood, instagram_handle, tiktok_handle, avatar_path'),
     supabase.from('studios').select('id, name, neighborhood, address'),
     supabase.from('studio_booking_links').select('studio_id, platform, url, label'),
     supabase
@@ -136,11 +149,21 @@ export async function loadLive(me: string, role: Role): Promise<LiveData> {
       .gt('expires_at', new Date().toISOString())
       .order('created_at'),
     supabase.from('story_views').select('story_id, viewer_id'),
+    supabase
+      .from('class_reviews')
+      .select('id, class_id, client_id, instructor_id, rating, comment, created_at, updated_at')
+      .order('created_at', { ascending: false })
+      .limit(1000),
   ]);
 
   const profiles = rows(profilesR, 'profiles');
   const names: Record<string, string> = {};
-  profiles.forEach((p) => (names[p.id] = p.display_name));
+  const photos: Record<string, string> = {};
+  profiles.forEach((p) => {
+    names[p.id] = p.display_name;
+    const url = avatarUrl(p.avatar_path);
+    if (url) photos[p.id] = url;
+  });
 
   const instructors: Instructor[] = profiles
     .filter((p) => p.role === 'instructor')
@@ -154,6 +177,7 @@ export async function loadLive(me: string, role: Role): Promise<LiveData> {
       isFounding: true,
       instagram: p.instagram_handle ?? undefined,
       tiktok: p.tiktok_handle ?? undefined,
+      photoUrl: photos[p.id],
     }));
 
   const linksByStudio: Record<string, BookingLink[]> = {};
@@ -290,6 +314,7 @@ export async function loadLive(me: string, role: Role): Promise<LiveData> {
       followedAt: new Date(c.followed_at).toISOString(),
       isPremium: !!c.is_premium,
       preferences: notes[c.client_id] || undefined,
+      photoUrl: avatarUrl(c.avatar_path),
     }));
   }
 
@@ -312,6 +337,17 @@ export async function loadLive(me: string, role: Role): Promise<LiveData> {
     names,
     blocked: new Set(rows(blocksR, 'blocks').map((b) => b.blocked_id)),
     ...storiesFrom(rows(storiesR, 'stories'), rows(viewsR, 'story views'), me),
+    photos,
+    reviews: rows(reviewsR, 'reviews').map((r) => ({
+      id: r.id,
+      classId: r.class_id,
+      clientId: r.client_id,
+      instructorId: r.instructor_id,
+      rating: r.rating ?? undefined,
+      comment: r.comment ?? undefined,
+      createdAt: new Date(r.created_at).toISOString(),
+      updatedAt: new Date(r.updated_at).toISOString(),
+    })),
   };
 }
 
@@ -362,6 +398,22 @@ export async function uploadPostPhoto(me: string, uri: string): Promise<{ path?:
     const path = `${me}/${uuid()}.${ext}`;
     const body = await blob.arrayBuffer();
     const { error } = await supabase.storage.from(POST_PHOTOS_BUCKET).upload(path, body, { contentType: type, upsert: false });
+    return error ? { error: error.message } : { path };
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : 'Upload failed.' };
+  }
+}
+
+/** Uploads a new profile photo to avatars/<me>/<random>.<ext> and returns the storage path. */
+export async function uploadAvatar(me: string, uri: string): Promise<{ path?: string; error?: string }> {
+  try {
+    const blob = await (await fetch(uri)).blob();
+    const type = blob.type || 'image/jpeg';
+    if (!type.startsWith('image/')) return { error: 'That file isn’t a photo.' };
+    if (blob.size > 3 * 1024 * 1024) return { error: 'That photo is over 3 MB. Try a smaller one.' };
+    const ext = type.split('/')[1]?.replace('jpeg', 'jpg') || 'jpg';
+    const path = `${me}/${uuid()}.${ext}`;
+    const { error } = await supabase.storage.from(AVATARS_BUCKET).upload(path, await blob.arrayBuffer(), { contentType: type, upsert: false });
     return error ? { error: error.message } : { path };
   } catch (e) {
     return { error: e instanceof Error ? e.message : 'Upload failed.' };
@@ -555,6 +607,25 @@ export const db = {
     // Seeing a story twice is fine.
     if (r.error?.message.includes('duplicate')) return undefined;
     return err(r);
+  },
+  async saveReview(r: Review): Promise<Err> {
+    return err(
+      await supabase
+        .from('class_reviews')
+        .upsert(
+          { id: r.id, class_id: r.classId, client_id: r.clientId, rating: r.rating ?? null, comment: r.comment || null },
+          { onConflict: 'class_id,client_id' },
+        ),
+    );
+  },
+  async deleteReview(classId: string, me: string): Promise<Err> {
+    return err(await supabase.from('class_reviews').delete().eq('class_id', classId).eq('client_id', me));
+  },
+  /** Point my profile at a new photo (or none), then remove the old file. */
+  async setAvatar(me: string, path: string | null, oldPath?: string | null): Promise<Err> {
+    const e = err(await supabase.from('profiles').update({ avatar_path: path }).eq('id', me));
+    if (!e && oldPath && oldPath !== path) await supabase.storage.from(AVATARS_BUCKET).remove([oldPath]);
+    return e;
   },
   async block(me: string, other: string, on: boolean): Promise<Err> {
     return on

@@ -15,6 +15,7 @@ import {
   buildConversations,
   buildMayaClients,
   buildPosts,
+  buildReviews,
   buildStories,
   buildSubRequests,
   instructors as sampleInstructors,
@@ -34,6 +35,7 @@ import type {
   Post,
   ReportReason,
   ReportTarget,
+  Review,
   Role,
   SpotOffer,
   Story,
@@ -60,6 +62,19 @@ type Store = {
   refresh: () => Promise<void>;
   /** Anyone's display name by id (clients included), when we have it. */
   nameOf: (id: string) => string | undefined;
+  /** Classes I took (marked I went, or had booked) that already happened, newest first. */
+  classesTaken: () => ClassSession[];
+  /** My review of a class, if I left one. */
+  myReview: (classId: string) => Review | undefined;
+  /** Every review of a class (instructors see their own classes' reviews). */
+  reviewsFor: (classId: string) => Review[];
+  /** Save my stars and/or comment for a class (creates or updates). */
+  saveReview: (classId: string, r: { rating?: number; comment?: string }) => void;
+  deleteReview: (classId: string) => void;
+  /** Someone's profile photo URL, if they have one. */
+  photoOf: (id: string) => string | undefined;
+  /** Set my own photo locally after uploading (`path` is its storage path, for live accounts), or clear it. */
+  setMyPhoto: (url: string | null, path?: string | null) => void;
   /** Stories that haven't expired, oldest first. */
   stories: Story[];
   /** One instructor's live stories, oldest first. */
@@ -234,6 +249,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [names, setNames] = useState<Record<string, string>>({});
   const [blocked, setBlockedSet] = useState<Set<string>>(() => new Set());
   const [stories, setStories] = useState<Story[]>(() => buildStories(buildClasses(now), now));
+  const [reviews, setReviews] = useState<Review[]>(() => buildReviews(buildClasses(now), now));
+  const [photos, setPhotos] = useState<Record<string, string>>({});
+  // Live accounts: the storage path of my current photo, so a new one can replace it.
+  const myPhotoPath = useRef<string | null>(null);
   const [seenStories, setSeenStories] = useState<Set<string>>(() => new Set());
   const [storyViewCounts, setStoryViewCounts] = useState<Record<string, number>>({ st1: 23, st2: 11 });
   // Tick once a minute so stories drop off when they expire.
@@ -273,7 +292,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setConversations(d.conversations);
       setNames(d.names);
       setBlockedSet(d.blocked);
+      myPhotoPath.current = profile.avatar_path ?? null;
       setStories(d.stories);
+      setReviews(d.reviews);
+      setPhotos(d.photos);
       setSeenStories(d.seenStories);
       setStoryViewCounts(d.storyViewCounts);
       savedConversations.current = new Set(d.conversations.map((c) => c.id));
@@ -302,6 +324,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setBookers({});
     setBlockedSet(new Set());
     setStories([]);
+    setReviews([]);
+    setPhotos({});
     setSeenStories(new Set());
     setStoryViewCounts({});
     refresh().finally(() => !gone && setLoading(false));
@@ -359,6 +383,54 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       clearSyncError: () => setSyncError(null),
       refresh,
       nameOf: (id) => names[id] ?? instructorById.get(id)?.name ?? clients.find((c) => c.id === id)?.name,
+      classesTaken() {
+        const t = Date.now();
+        const ids = new Set([...attendance.filter((a) => a.clientId === meId && a.classId).map((a) => a.classId as string), ...booked]);
+        return classes
+          .filter((c) => ids.has(c.id) && c.status !== 'cancelled' && new Date(c.startsAt).getTime() <= t && t - new Date(c.startsAt).getTime() < 60 * 86400000)
+          .sort((a, b) => b.startsAt.localeCompare(a.startsAt));
+      },
+      myReview: (classId) => reviews.find((r) => r.classId === classId && r.clientId === meId),
+      reviewsFor: (classId) => reviews.filter((r) => r.classId === classId).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)),
+      saveReview(classId, { rating, comment }) {
+        const cls = classes.find((c) => c.id === classId);
+        if (!cls) return;
+        const text = comment?.trim() || undefined;
+        if (!rating && !text) return;
+        const existing = reviews.find((r) => r.classId === classId && r.clientId === meId);
+        const stamp = new Date().toISOString();
+        const review: Review = {
+          id: existing?.id ?? newId('rv'),
+          classId,
+          clientId: meId,
+          instructorId: cls.subInstructorId ?? cls.instructorId,
+          rating,
+          comment: text,
+          createdAt: existing?.createdAt ?? stamp,
+          updatedAt: stamp,
+        };
+        setReviews((prev) => [review, ...prev.filter((r) => r.id !== review.id)]);
+        save(() => db.saveReview(review), 'your review');
+      },
+      deleteReview(classId) {
+        setReviews((prev) => prev.filter((r) => !(r.classId === classId && r.clientId === meId)));
+        save(() => db.deleteReview(classId, meId), 'that');
+      },
+      photoOf: (id) => photos[id] ?? instructorById.get(id)?.photoUrl ?? clients.find((c) => c.id === id)?.photoUrl,
+      setMyPhoto(url, path) {
+        setPhotos((prev) => {
+          const next = { ...prev };
+          if (url) next[meId] = url;
+          else delete next[meId];
+          return next;
+        });
+        setInstructors((prev) => prev.map((i) => (i.id === meId ? { ...i, photoUrl: url ?? undefined } : i)));
+        if (live) {
+          const old = myPhotoPath.current;
+          myPhotoPath.current = path ?? null;
+          save(() => db.setAvatar(meId, path ?? null, old), 'your photo');
+        }
+      },
       stories: liveStories,
       storiesOf: (id) => liveStories.filter((s) => s.instructorId === id),
       storiesSeen: (id) => liveStories.filter((s) => s.instructorId === id).every((s) => seenStories.has(s.id)),
@@ -782,6 +854,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     names,
     blocked,
     stories,
+    reviews,
+    photos,
     seenStories,
     storyViewCounts,
     clock,

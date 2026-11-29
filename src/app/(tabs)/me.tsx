@@ -55,7 +55,7 @@ export default function MeScreen() {
           onPress={() =>
             auth.profile?.role === 'instructor' ? router.push({ pathname: '/instructor/[id]', params: { id: store.meId } }) : router.push('/profile/edit')
           }>
-          <Avatar name={auth.profile.display_name} size={64} ring />
+          <Avatar name={auth.profile.display_name} size={64} ring uri={store.photoOf(store.meId)} />
           <View style={{ flex: 1, gap: 4 }}>
             <Text variant="title">{auth.profile.display_name}</Text>
             <Text variant="small" color="textSecondary">
@@ -81,7 +81,7 @@ export default function MeScreen() {
 
       {live ? null : isInstructor && me ? (
         <Card tone="plain" style={styles.profile} onPress={() => router.push({ pathname: '/instructor/[id]', params: { id: me.id } })}>
-          <Avatar name={me.name} size={64} ring />
+          <Avatar name={me.name} size={64} ring uri={store.photoOf(me.id)} />
           <View style={{ flex: 1, gap: 4 }}>
             <Text variant="title">{me.name}</Text>
             <Text variant="small" color="textSecondary">
@@ -93,7 +93,7 @@ export default function MeScreen() {
         </Card>
       ) : (
         <Card tone="plain" style={styles.profile} onPress={() => router.push('/profile/edit')}>
-          <Avatar name={meInfo.name} size={64} ring />
+          <Avatar name={meInfo.name} size={64} ring uri={store.photoOf(store.meId)} />
           <View style={{ flex: 1, gap: 4 }}>
             <Text variant="title">{meInfo.name}</Text>
             <Text variant="small" color="textSecondary">

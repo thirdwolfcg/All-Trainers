@@ -46,7 +46,7 @@ export function StoryAvatar({ instructorId, name, size = 64, onPress }: { instru
         },
       ]}>
       {has && !seen ? <View style={[styles.glow, { width: outer + 8, height: outer + 8, borderRadius: (outer + 8) / 2 }]} /> : null}
-      <Avatar name={name} size={size} />
+      <Avatar name={name} size={size} uri={store.photoOf(instructorId)} />
     </View>
   );
   if (!onPress) return avatar;

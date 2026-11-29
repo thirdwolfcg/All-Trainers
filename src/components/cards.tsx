@@ -313,7 +313,7 @@ export function InstructorRow({ instructor }: { instructor: Instructor }) {
 
   return (
     <Row onPress={() => router.push({ pathname: '/instructor/[id]', params: { id: instructor.id } })} style={styles.instructorRow}>
-      <Avatar name={instructor.name} size={52} />
+      <Avatar name={instructor.name} size={52} uri={store.photoOf(instructor.id)} />
       <View style={{ flex: 1, gap: 2 }}>
         <View style={styles.inline}>
           <Text variant="heading">{instructor.name}</Text>
@@ -367,7 +367,7 @@ export function PostCard({ post, showAuthor = false }: { post: Post; showAuthor?
     <Row style={{ gap: Spacing.sm }}>
       {showAuthor ? (
         <Pressable style={styles.inline} onPress={() => router.push({ pathname: '/instructor/[id]', params: { id: instructor.id } })} accessibilityRole="link">
-          <Avatar name={instructor.name} size={24} />
+          <Avatar name={instructor.name} size={24} uri={store.photoOf(instructor.id)} />
           <Text variant="smallStrong" color="primary">
             {instructor.name}
           </Text>

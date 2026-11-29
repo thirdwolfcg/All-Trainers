@@ -62,7 +62,7 @@ export function NewMessageSheet({ open, onClose }: { open: boolean; onClose: () 
                   accessibilityRole="button"
                   accessibilityLabel={`Message ${p.name}`}
                   style={({ pressed }) => [styles.person, pressed && { backgroundColor: Colors.surface }]}>
-                  <Avatar name={p.name} size={40} />
+                  <Avatar name={p.name} size={40} uri={store.photoOf(p.id)} />
                   <View style={{ flex: 1 }}>
                     <Text variant="bodyStrong">{p.name}</Text>
                     {p.sub ? (

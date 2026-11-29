@@ -49,7 +49,7 @@ export default function FollowLanding() {
           <Text variant="eyebrow" color="primary">
             Zomi
           </Text>
-          <Avatar name={instructor.name} size={88} ring />
+          <Avatar name={instructor.name} size={88} ring uri={store.photoOf(instructor.id)} />
           <Text variant="display" align="center">
             {instructor.name}
           </Text>

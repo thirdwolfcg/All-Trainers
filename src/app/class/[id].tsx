@@ -1,15 +1,17 @@
 import { Stack, router, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 
 import { ClassActions, PostCard, useFollowToggle } from '@/components/cards';
 import { InstructorClassActions } from '@/components/instructor-class-actions';
+import { ClassReviews, RateSheet, Stars } from '@/components/reviews';
 import { Screen } from '@/components/screen';
-import { Avatar, Button, Chip, EmptyState, Icon, Text } from '@/components/ui';
+import { Avatar, Button, Card, Chip, EmptyState, Icon, Text } from '@/components/ui';
 import { Colors, Spacing } from '@/constants/theme';
 import { dayLabel, relativeTime, timeRange } from '@/lib/dates';
 import { linkButton } from '@/lib/links';
 import { useStore } from '@/lib/store';
-import { styleLabel } from '@/lib/types';
+import { styleLabel, type ClassSession } from '@/lib/types';
 
 export default function ClassDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -34,6 +36,7 @@ export default function ClassDetail() {
   const isOwner = store.role === 'instructor' && store.meId === session.instructorId;
   const isClient = store.role === 'client';
   const following = store.following.has(instructor.id);
+  const started = new Date(session.startsAt).getTime() <= Date.now();
 
   return (
     <>
@@ -69,7 +72,7 @@ export default function ClassDetail() {
           style={styles.instructor}
           accessibilityRole="link"
           accessibilityLabel={`See ${instructor.name}'s profile`}>
-          <Avatar name={instructor.name} size={48} />
+          <Avatar name={instructor.name} size={48} uri={store.photoOf(instructor.id)} />
           <View style={{ flex: 1, gap: 2 }}>
             <Text variant="eyebrow" color="textSecondary">
               Your instructor
@@ -77,12 +80,7 @@ export default function ClassDetail() {
             <Text variant="heading">{instructor.name}</Text>
           </View>
           {isClient ? (
-            <Button
-              size="sm"
-              kind={following ? 'soft' : 'primary'}
-              label={following ? 'Following' : 'Follow'}
-              onPress={() => toggleFollow(instructor)}
-            />
+            <Button size="sm" kind={following ? 'soft' : 'primary'} label={following ? 'Following' : 'Follow'} onPress={() => toggleFollow(instructor)} />
           ) : (
             <Icon name="chevron-forward" size={18} color="textSecondary" />
           )}
@@ -124,7 +122,11 @@ export default function ClassDetail() {
               <Button
                 kind="outline"
                 icon={linkButton(session.playlistUrl, 'playlist').icon}
-                label={linkButton(session.playlistUrl, 'playlist').label === 'Open playlist' ? 'The class playlist' : linkButton(session.playlistUrl, 'playlist').label}
+                label={
+                  linkButton(session.playlistUrl, 'playlist').label === 'Open playlist'
+                    ? 'The class playlist'
+                    : linkButton(session.playlistUrl, 'playlist').label
+                }
                 onPress={() => Linking.openURL(session.playlistUrl!)}
                 style={{ alignSelf: 'flex-start' }}
               />
@@ -133,8 +135,16 @@ export default function ClassDetail() {
           </View>
         ) : null}
 
+        {/* After the class: clients who took it can rate it; the instructor who taught it sees the reviews. */}
+        {isClient && store.classesTaken().some((c) => c.id === session.id) ? <MyClassReview cls={session} /> : null}
+        {started && (isOwner || (store.role === 'instructor' && session.subInstructorId === store.meId)) ? (
+          <View style={{ marginBottom: Spacing.xl }}>
+            <ClassReviews cls={session} />
+          </View>
+        ) : null}
+
         {isClient ? <ClassActions session={session} size="md" /> : null}
-        {isOwner ? <InstructorClassActions session={session} align="start" /> : null}
+        {isOwner && !started ? <InstructorClassActions session={session} align="start" /> : null}
 
         {isClient ? (
           <Text variant="small" color="textSecondary" style={{ marginTop: Spacing.lg }}>
@@ -143,6 +153,37 @@ export default function ClassDetail() {
         ) : null}
       </Screen>
     </>
+  );
+}
+
+/** The client's own review of a class they took, or a button to leave one. */
+function MyClassReview({ cls }: { cls: ClassSession }) {
+  const store = useStore();
+  const [open, setOpen] = useState(false);
+  const mine = store.myReview(cls.id);
+  const teacher = store.instructor(cls.subInstructorId ?? cls.instructorId);
+  return (
+    <Card tone="gray" style={{ gap: Spacing.sm, marginBottom: Spacing.xl }}>
+      <Text variant="eyebrow" color="primary">
+        Your review
+      </Text>
+      {mine ? (
+        <>
+          {mine.rating ? <Stars value={mine.rating} size={18} /> : null}
+          {mine.comment ? <Text variant="body">{mine.comment}</Text> : null}
+          <Text variant="small" color="textSecondary">
+            Only {teacher?.name.split(' ')[0] ?? 'your instructor'} sees this.
+          </Text>
+          <Button size="sm" kind="outline" icon="create-outline" label="Edit" onPress={() => setOpen(true)} style={{ alignSelf: 'flex-start' }} />
+        </>
+      ) : (
+        <>
+          <Text variant="body">How was it? Leave stars, a note for {teacher?.name.split(' ')[0] ?? 'your instructor'}, or both.</Text>
+          <Button size="sm" icon="star-outline" label="Rate this class" onPress={() => setOpen(true)} style={{ alignSelf: 'flex-start' }} />
+        </>
+      )}
+      <RateSheet cls={cls} open={open} onClose={() => setOpen(false)} />
+    </Card>
   );
 }
 

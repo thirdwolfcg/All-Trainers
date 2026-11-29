@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Card, EmptyState, Icon, SectionHeader, Text } from '@/components/ui';
+import { RecentClasses } from '@/components/reviews';
 import { Colors, Spacing } from '@/constants/theme';
 import { useStore } from '@/lib/store';
 
@@ -53,9 +54,19 @@ export function MyClassesPanel() {
 
   return (
     <>
+      {store.classesTaken().length ? (
+        <>
+          <SectionHeader title="Recent classes" />
+          <RecentClasses />
+        </>
+      ) : null}
       {mine.length === 0 ? (
         <>
-          <EmptyState icon="stats-chart-outline" title="Your era starts here" body="Tap 'I went' after a class and it shows up here, by instructor and by studio." />
+          <EmptyState
+            icon="stats-chart-outline"
+            title="Your era starts here"
+            body="Tap 'I went' after a class and it shows up here, by instructor and by studio."
+          />
           {byInstructor.length ? (
             <>
               <SectionHeader title={`Your instructors · ${byInstructor.length}`} />
@@ -100,8 +111,8 @@ export function MyClassesPanel() {
             <Card tone="gray" style={[styles.row, { marginBottom: Spacing.xl }]}>
               <Icon name="heart" size={20} color="primary" />
               <Text variant="body" style={{ flex: 1 }}>
-                You&apos;ve taken <Text variant="bodyStrong">{top[1]} classes</Text> with{' '}
-                {store.instructor(top[0])?.name.split(' ')[0]}. That&apos;s your person.
+                You&apos;ve taken <Text variant="bodyStrong">{top[1]} classes</Text> with {store.instructor(top[0])?.name.split(' ')[0]}. That&apos;s your
+                person.
               </Text>
             </Card>
           ) : null}
@@ -141,7 +152,6 @@ function countBy(ids: string[]) {
   ids.forEach((id) => m.set(id, (m.get(id) ?? 0) + 1));
   return [...m.entries()].sort((a, b) => b[1] - a[1]);
 }
-
 
 const styles = StyleSheet.create({
   stats: { flexDirection: 'row', gap: Spacing.md, marginBottom: Spacing.md },

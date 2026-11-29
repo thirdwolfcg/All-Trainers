@@ -58,7 +58,7 @@ export default function MessagesScreen() {
                 key={c.id}
                 onPress={() => router.push({ pathname: '/chat/[id]', params: { id: c.id } })}
                 style={styles.row}>
-                <Avatar name={nameFor(otherId)} size={48} />
+                <Avatar name={nameFor(otherId)} size={48} uri={store.photoOf(otherId)} />
                 <View style={{ flex: 1, gap: 2 }}>
                   <View style={styles.top}>
                     <Text variant="heading" style={{ flex: 1 }}>

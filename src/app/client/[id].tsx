@@ -47,7 +47,7 @@ export default function ClientDetail() {
       />
       <Screen nav padTop={false}>
         <View style={styles.header}>
-          <Avatar name={client.name} size={72} />
+          <Avatar name={client.name} size={72} uri={store.photoOf(client.id)} />
           <View style={{ flex: 1, gap: 4 }}>
             <Text variant="title">{clientName(client.name)}</Text>
             <Text variant="small" color="textSecondary">

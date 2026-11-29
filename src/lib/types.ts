@@ -1,5 +1,18 @@
 export type Role = 'client' | 'instructor';
 
+/** A client's private feedback on a class they took: 1 to 5 stars, a comment, or both. Only they and the instructor who taught it see it. */
+export type Review = {
+  id: string;
+  classId: string;
+  clientId: string;
+  /** Who taught it (the sub, if there was one). */
+  instructorId: string;
+  rating?: number;
+  comment?: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
 export type StoryBackground = 'plum' | 'lilac' | 'ink' | 'blush' | 'mint';
 
 /** A story disappears 24 hours after it's posted. Either a photo or a line of text on a color, optionally linked to a class. */
@@ -14,7 +27,7 @@ export type Story = {
   expiresAt: string; // ISO
 };
 
-export type ReportTarget = 'post' | 'profile' | 'message' | 'class' | 'story';
+export type ReportTarget = 'post' | 'profile' | 'message' | 'class' | 'story' | 'review';
 export type ReportReason = 'spam' | 'harassment' | 'inappropriate' | 'impersonation' | 'safety' | 'other';
 
 export const KNOWN_STYLES = ['pilates', 'yoga', 'cycle', 'barre', 'strength', 'hiit', 'dance'] as const;
@@ -44,6 +57,8 @@ export type Instructor = {
   /** Handles without the @ */
   instagram?: string;
   tiktok?: string;
+  /** Profile photo URL, when they've added one. */
+  photoUrl?: string;
 };
 
 export type BookingPlatform = 'studio' | 'mindbody' | 'classpass' | 'other';
@@ -125,6 +140,7 @@ export type Client = {
   followedAt: string; // ISO
   isPremium: boolean;
   preferences?: string;
+  photoUrl?: string;
 };
 
 export type AttendanceEntry = {

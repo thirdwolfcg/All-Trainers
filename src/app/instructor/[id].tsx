@@ -93,7 +93,7 @@ export default function InstructorProfile() {
             {store.storiesOf(instructor.id).length ? (
               <StoryAvatar instructorId={instructor.id} name={instructor.name} size={68} onPress={() => openStories(instructor.id)} />
             ) : (
-              <Avatar name={instructor.name} size={76} square />
+              <Avatar name={instructor.name} size={76} square uri={store.photoOf(instructor.id)} />
             )}
             <View style={{ flex: 1, gap: 4 }}>
               <Text variant="display">{instructor.name}</Text>

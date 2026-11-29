@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { ProfilePhoto } from '@/components/profile-photo';
 import { Screen } from '@/components/screen';
 import { Button, Card, Chip, EmptyState, Field, Icon, Text } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
@@ -54,8 +55,15 @@ function EditClientProfile() {
         Instructors you follow see your first name and last initial.
       </Text>
       <View style={{ marginTop: Spacing.xl, gap: Spacing.xl }}>
+        <ProfilePhoto name={name} />
         <Field label="Name" value={name} onChangeText={setName} placeholder="First name and last initial is fine" autoComplete="name" maxLength={60} />
-        <Field label="Neighborhood" value={neighborhood} onChangeText={setNeighborhood} placeholder="LoHi, RiNo, Wash Park…" hint="Optional. Helps us show classes near you." />
+        <Field
+          label="Neighborhood"
+          value={neighborhood}
+          onChangeText={setNeighborhood}
+          placeholder="LoHi, RiNo, Wash Park…"
+          hint="Optional. Helps us show classes near you."
+        />
         <Button kind="outline" icon="gift-outline" label="Birthday" onPress={() => router.push('/settings/birthday')} style={{ alignSelf: 'flex-start' }} />
       </View>
       {error ? (
@@ -130,6 +138,7 @@ function EditInstructorProfile() {
       </Text>
 
       <View style={{ marginTop: Spacing.xl, gap: Spacing.xl }}>
+        <ProfilePhoto name={name} />
         <Field label="Name" value={name} onChangeText={setName} placeholder="Maya Chen" autoComplete="name" maxLength={60} />
         <Field
           label="Handle"
@@ -178,7 +187,14 @@ function EditInstructorProfile() {
           ) : null}
         </View>
         <Field label="Neighborhood" value={neighborhood} onChangeText={setNeighborhood} placeholder="LoHi, RiNo, Wash Park…" />
-        <Field label="Instagram" value={instagram} onChangeText={(t) => setInstagram(cleanHandle(t))} placeholder="@yourhandle" autoCapitalize="none" hint="Optional." />
+        <Field
+          label="Instagram"
+          value={instagram}
+          onChangeText={(t) => setInstagram(cleanHandle(t))}
+          placeholder="@yourhandle"
+          autoCapitalize="none"
+          hint="Optional."
+        />
         <Field label="TikTok" value={tiktok} onChangeText={(t) => setTiktok(cleanHandle(t))} placeholder="@yourhandle" autoCapitalize="none" hint="Optional." />
       </View>
 

@@ -8,6 +8,7 @@ import { InstructorClassActions } from '@/components/instructor-class-actions';
 import { MyClassesPanel } from '@/components/my-classes';
 import { PostIdeaCard } from '@/components/post-idea-card';
 import { PreviewSwitch } from '@/components/preview-switch';
+import { RateLastClass, RatingSummary } from '@/components/reviews';
 import { SetupGuide } from '@/components/setup-guide';
 import { MyStoryRow, StoryTray } from '@/components/stories';
 import { Screen } from '@/components/screen';
@@ -128,6 +129,7 @@ function ClientHome() {
       }>
       <PreviewSwitch />
       <StoryTray />
+      <RateLastClass />
       <SetupGuide />
       <View style={styles.segment}>
         {(['week', 'mine'] as const).map((v) => (
@@ -459,7 +461,7 @@ function InstructorWeek() {
             return (
               <View key={r.id} style={{ gap: Spacing.sm, opacity: declined ? 0.8 : 1 }}>
                 <Pressable style={styles.inline} onPress={() => router.push({ pathname: '/class/[id]', params: { id: cls.id } })} accessibilityRole="link">
-                  <Avatar name={from.name} size={32} />
+                  <Avatar name={from.name} size={32} uri={store.photoOf(from.id)} />
                   <Text variant="body" style={{ flex: 1 }}>
                     <Text variant="bodyStrong">{fromFirst}</Text> needs a sub for {cls.title} at {studio.name}, {dayLabel(start)} at{' '}
                     {start.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}
@@ -549,6 +551,15 @@ function InstructorWeek() {
                 <View key={c.id}>
                   <ClassCard session={c} showInstructor={false} />
                   {c.instructorId === me.id && new Date(c.startsAt) > new Date() ? <InstructorClassActions session={c} /> : null}
+                  {new Date(c.startsAt) <= new Date() && store.reviewsFor(c.id).length ? (
+                    <Pressable
+                      onPress={() => router.push({ pathname: '/class/[id]', params: { id: c.id } })}
+                      style={{ paddingLeft: 76, paddingBottom: Spacing.md }}
+                      accessibilityRole="link"
+                      accessibilityLabel={`See reviews for ${c.title}`}>
+                      <RatingSummary reviews={store.reviewsFor(c.id)} compact />
+                    </Pressable>
+                  ) : null}
                 </View>
               ))}
             </View>

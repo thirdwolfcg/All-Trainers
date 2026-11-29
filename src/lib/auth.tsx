@@ -13,6 +13,7 @@ export type Profile = {
   styles: Style[];
   neighborhood: string | null;
   instagram_handle: string | null;
+  avatar_path?: string | null;
   tiktok_handle: string | null;
 };
 
@@ -77,7 +78,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setBirthday(priv?.share_birthday && priv?.birthday_month && priv?.birthday_day ? { month: priv.birthday_month, day: priv.birthday_day } : null);
     const { data } = await supabase
       .from('profiles')
-      .select('id, role, display_name, handle, bio, styles, neighborhood, instagram_handle, tiktok_handle')
+      .select('id, role, display_name, handle, bio, styles, neighborhood, instagram_handle, tiktok_handle, avatar_path')
       .eq('id', userId)
       .maybeSingle();
     setProfile((data as Profile | null) ?? null);
