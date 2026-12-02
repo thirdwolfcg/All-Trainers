@@ -338,7 +338,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       savedConversations.current = new Set(d.conversations.map((c) => c.id));
     } catch (e) {
       console.warn('Loading live data failed', e);
-      setSyncError("Couldn't load your latest data. Check your connection and try again.");
+      // Say what failed, so a missing table or policy shows up in the toast instead of hiding.
+      const why = e instanceof Error ? e.message : String(e);
+      setSyncError(`Couldn't load your latest data (${why.slice(0, 120)}). Pull down or reopen the app to try again.`);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [liveKey]);

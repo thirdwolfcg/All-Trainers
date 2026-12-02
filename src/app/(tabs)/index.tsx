@@ -376,7 +376,10 @@ function WeekNav({ week, start, onChange }: { week: number; start: Date; onChang
 
 function InstructorWeek() {
   const store = useStore();
-  const me = store.instructor(store.meId)!;
+  const fallback = useMe();
+  // On a real account the instructor's own record arrives with the first data load, a moment after
+  // sign in. Until then (or if that load fails) use the signed-in profile so the screen still draws.
+  const me = store.instructor(store.meId) ?? { id: store.meId, name: fallback.name };
   const today = startOfDay(new Date());
   // Calendar weeks, Monday to Sunday. 0 is this week, 1 next week, -1 last week.
   const [week, setWeek] = useState(0);

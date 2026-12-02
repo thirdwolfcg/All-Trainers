@@ -9,12 +9,13 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useEffect } from 'react';
-import { Pressable } from 'react-native';
+import { Platform, Pressable, Text, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { Colors, FontFamily } from '@/constants/theme';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { StoreProvider, useStore } from '@/lib/store';
+import { supabase } from '@/lib/supabase';
 import { ToastProvider, useToast } from '@/lib/toast';
 
 SplashScreen.preventAutoHideAsync();
@@ -152,5 +153,35 @@ export default function RootLayout() {
         </StoreProvider>
       </AuthProvider>
     </SafeAreaProvider>
+  );
+}
+
+/**
+ * If any screen throws while drawing, show this instead of letting the app close.
+ * Expo Router uses the ErrorBoundary exported from a layout for every screen under it.
+ */
+export function ErrorBoundary({ error, retry }: { error: Error; retry: () => Promise<void> }) {
+  return (
+    <View style={{ flex: 1, justifyContent: 'center', padding: 32, gap: 16, backgroundColor: Colors.background }}>
+      <Text style={{ fontFamily: FontFamily.serif, fontSize: 28, color: Colors.text }}>Something went wrong</Text>
+      <Text style={{ fontSize: 15, lineHeight: 22, color: Colors.textSecondary }}>
+        Zomi hit a problem drawing this screen. Try again, and if it keeps happening, send this to the team:
+      </Text>
+      <Text selectable style={{ fontSize: 13, color: Colors.textSecondary, fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace' }}>
+        {error.message}
+      </Text>
+      <Pressable onPress={retry} style={{ backgroundColor: Colors.primary, padding: 14, borderRadius: 4, alignItems: 'center' }} accessibilityRole="button">
+        <Text style={{ color: '#fff', fontSize: 15, fontWeight: '600' }}>Try again</Text>
+      </Pressable>
+      <Pressable
+        onPress={async () => {
+          await supabase.auth.signOut({ scope: 'local' });
+          await retry();
+        }}
+        style={{ padding: 14, alignItems: 'center' }}
+        accessibilityRole="button">
+        <Text style={{ color: Colors.primary, fontSize: 15, fontWeight: '600' }}>Sign out</Text>
+      </Pressable>
+    </View>
   );
 }
