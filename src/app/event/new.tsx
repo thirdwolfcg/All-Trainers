@@ -80,7 +80,12 @@ export default function NewEvent() {
       cancelled: editing?.cancelled,
     });
     if (editing) {
-      toast('Event updated.');
+      const moved =
+        startsAt.toISOString() !== editing.startsAt ||
+        (locationName.trim() || undefined) !== editing.locationName ||
+        (address.trim() || undefined) !== editing.address;
+      const guests = store.invitesFor(editing.id).filter((i) => i.status !== 'declined').length;
+      toast(moved && guests ? `Event updated. We told ${guests} ${guests === 1 ? 'guest' : 'guests'} what changed.` : 'Event updated.');
       router.back();
     } else {
       router.replace({ pathname: '/event/[id]', params: { id, invite: invite ?? '1' } });
@@ -91,7 +96,9 @@ export default function NewEvent() {
     <Screen padTop={false}>
       <Stack.Screen options={{ title: editing ? 'Edit event' : 'New event' }} />
       <Text variant="body" color="textSecondary">
-        {editing ? 'Changes show up for everyone you invited.' : 'Only the people you invite see it. You pick them next.'}
+        {editing
+          ? 'If you change the time or place, everyone invited (except people who said they can’t go) gets a notification automatically.'
+          : 'Only the people you invite see it. You pick them next.'}
       </Text>
 
       <View style={{ marginTop: Spacing.xl, gap: Spacing.lg }}>

@@ -397,7 +397,7 @@ function HostPanel({ event, past, onInvite }: { event: ZomiEvent; past: boolean;
         <Card tone="gray" style={{ gap: Spacing.md }}>
           <Text variant="bodyStrong">
             {confirm === 'cancel'
-              ? `Cancel ${event.title}? Guests will see it's cancelled, and you can message them right after.`
+              ? `Cancel ${event.title}? Everyone invited gets a notification that it's cancelled. You can add a personal message right after.`
               : `Delete ${event.title}? It disappears for everyone you invited, along with the guest list. This can't be undone.`}
           </Text>
           <View style={{ flexDirection: 'row', gap: Spacing.sm }}>

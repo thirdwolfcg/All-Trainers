@@ -49,6 +49,43 @@ export type ZomiEvent = {
 
 export type Rsvp = 'invited' | 'going' | 'maybe' | 'declined';
 
+export type NotificationKind =
+  | 'class_cancelled'
+  | 'class_restored'
+  | 'class_changed'
+  | 'class_sub'
+  | 'sub_pickup'
+  | 'class_note'
+  | 'event_invite'
+  | 'event_cancelled'
+  | 'event_changed'
+  | 'event_rsvp';
+
+/** Written by the database whenever a class or event changes, so the right people hear about it without anyone posting. */
+export type AppNotification = {
+  id: string;
+  recipientId: string;
+  kind: NotificationKind;
+  actorId?: string;
+  classId?: string;
+  eventId?: string;
+  data: {
+    from_starts_at?: string;
+    to_starts_at?: string;
+    from_studio?: string | null;
+    to_studio?: string | null;
+    from_place?: string | null;
+    to_place?: string | null;
+    sub_id?: string;
+    instructor_id?: string;
+    body?: string;
+    status?: Rsvp;
+    note?: string | null;
+  };
+  createdAt: string;
+  readAt?: string;
+};
+
 export type EventInvite = {
   eventId: string;
   clientId: string;

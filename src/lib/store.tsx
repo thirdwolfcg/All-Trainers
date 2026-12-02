@@ -17,6 +17,7 @@ import {
   buildPosts,
   buildReviews,
   buildEvents,
+  buildNotifications,
   buildStories,
   buildSubRequests,
   instructors as sampleInstructors,
@@ -27,6 +28,7 @@ import { useAuth } from './auth';
 import { db, loadLive, uuid, type SeriesInfo } from './live';
 import { friendlyError as friendly } from './supabase';
 import type {
+  AppNotification,
   AttendanceEntry,
   EventInvite,
   Rsvp,
@@ -48,7 +50,7 @@ import type {
   SubRequest,
 } from './types';
 
-type Store = {
+export type Store = {
   role: Role;
   setRole: (r: Role) => void;
   meId: string;
@@ -75,6 +77,14 @@ type Store = {
   /** Save my stars and/or comment for a class (creates or updates). */
   saveReview: (classId: string, r: { rating?: number; comment?: string }) => void;
   deleteReview: (classId: string) => void;
+  /** What changed that I should know about (written by the database, never by hand), newest first. */
+  notifications: AppNotification[];
+  unreadCount: number;
+  /** Mark some (or, with no ids, all) of my notifications read. */
+  markNotificationsRead: (ids?: string[]) => void;
+  clearNotification: (id: string) => void;
+  /** How many people hear about a change to this class: everyone booked, plus my followers if it's within 14 days. */
+  changeAudience: (classId: string) => number;
   /** Events I can see: ones I made (instructor) or was invited to (client), soonest first. Blocked people's are hidden. */
   events: ZomiEvent[];
   event: (id: string) => ZomiEvent | undefined;
@@ -274,6 +284,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [photos, setPhotos] = useState<Record<string, string>>({});
   const [events, setEvents] = useState<ZomiEvent[]>(() => buildEvents(now).events);
   const [invites, setInvites] = useState<EventInvite[]>(() => buildEvents(now).invites);
+  const [notifications, setNotifications] = useState<AppNotification[]>(() => buildNotifications(buildClasses(now), buildEvents(now).events, now));
   // Live accounts: the storage path of my current photo, so a new one can replace it.
   const myPhotoPath = useRef<string | null>(null);
   const [seenStories, setSeenStories] = useState<Set<string>>(() => new Set());
@@ -320,6 +331,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setReviews(d.reviews);
       setEvents(d.events);
       setInvites(d.invites);
+      setNotifications(d.notifications);
       setPhotos(d.photos);
       setSeenStories(d.seenStories);
       setStoryViewCounts(d.storyViewCounts);
@@ -352,6 +364,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setReviews([]);
     setEvents([]);
     setInvites([]);
+    setNotifications([]);
     setPhotos({});
     setSeenStories(new Set());
     setStoryViewCounts({});
@@ -442,6 +455,28 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       deleteReview(classId) {
         setReviews((prev) => prev.filter((r) => !(r.classId === classId && r.clientId === meId)));
         save(() => db.deleteReview(classId, meId), 'that');
+      },
+      notifications: notifications.filter((n) => n.recipientId === meId && !(n.actorId && blocked.has(n.actorId))),
+      unreadCount: notifications.filter((n) => n.recipientId === meId && !n.readAt && !(n.actorId && blocked.has(n.actorId))).length,
+      markNotificationsRead(ids) {
+        const stamp = new Date().toISOString();
+        const targets = notifications.filter((n) => n.recipientId === meId && !n.readAt && (!ids || ids.includes(n.id))).map((n) => n.id);
+        if (!targets.length) return;
+        setNotifications((prev) => prev.map((n) => (targets.includes(n.id) ? { ...n, readAt: stamp } : n)));
+        save(() => db.markNotificationsRead(targets), 'that');
+      },
+      clearNotification(id) {
+        setNotifications((prev) => prev.filter((n) => n.id !== id));
+        save(() => db.clearNotification(id), 'that');
+      },
+      changeAudience(classId) {
+        const c = classes.find((x) => x.id === classId);
+        if (!c) return 0;
+        const soon = new Date(c.startsAt).getTime() - Date.now() < 14 * 86400000;
+        const who = new Set(bookers[classId] ?? []);
+        if (soon) clients.forEach((p) => who.add(p.id));
+        who.delete(meId);
+        return who.size;
       },
       events: events
         .filter((e) => (e.instructorId === meId || invites.some((i) => i.eventId === e.id && i.clientId === meId)) && !blocked.has(e.instructorId))
@@ -963,6 +998,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     reviews,
     events,
     invites,
+    notifications,
     photos,
     seenStories,
     storyViewCounts,

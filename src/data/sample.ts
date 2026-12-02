@@ -5,6 +5,7 @@
  */
 import { addDays, startOfDay } from '@/lib/dates';
 import type {
+  AppNotification,
   AttendanceEntry,
   SubRequest,
   Birthday,
@@ -217,6 +218,8 @@ export function buildClasses(now = new Date()): ClassSession[] {
       // A couple of classes come with extras so the class page shows them off.
       ...(s.title === 'Reformer Flow' ? { playlistUrl: 'https://open.spotify.com', recipePostId: 'p2' } : {}),
       ...(s.title === 'Throwback Ride' ? { playlistUrl: 'https://open.spotify.com' } : {}),
+      // Maya picked up Priya's Yin + Sound, so the sub pickup alert has something to point at.
+      ...(i === 10 ? { subInstructorId: 'maya', status: 'subbed' as const } : {}),
     };
   });
 }
@@ -389,6 +392,65 @@ export function buildEvents(now = new Date()): { events: ZomiEvent[]; invites: E
     inv('ev3', 'k7', 'declined', 20),
   ];
   return { events, invites };
+}
+
+/** Sample notifications: what Lo (client) and Maya (instructor) would have heard about this week, without anyone posting a story. */
+export function buildNotifications(classes: ClassSession[], events: ZomiEvent[], now = new Date()): AppNotification[] {
+  const ago = (h: number) => new Date(now.getTime() - h * 3600000).toISOString();
+  const cls = (id: string) => classes.find((c) => c.id === id);
+  const ev = (id: string) => events.find((e) => e.id === id);
+  const moved = cls('c7');
+  const party = ev('ev2');
+  const list: (AppNotification | null)[] = [
+    cls('c9') ? { id: 'n1', recipientId: 'me', kind: 'class_cancelled', actorId: 'jordan', classId: 'c9', data: {}, createdAt: ago(2) } : null,
+    moved
+      ? {
+          id: 'n2',
+          recipientId: 'me',
+          kind: 'class_changed',
+          actorId: 'jordan',
+          classId: 'c7',
+          data: { from_starts_at: new Date(new Date(moved.startsAt).getTime() + 30 * 60000).toISOString(), to_starts_at: moved.startsAt },
+          createdAt: ago(5),
+        }
+      : null,
+    cls('c11')
+      ? { id: 'n3', recipientId: 'me', kind: 'class_sub', actorId: 'maya', classId: 'c11', data: { sub_id: 'maya', instructor_id: 'priya' }, createdAt: ago(9) }
+      : null,
+    party
+      ? {
+          id: 'n4',
+          recipientId: 'me',
+          kind: 'event_changed',
+          actorId: 'jordan',
+          eventId: 'ev2',
+          data: { from_starts_at: new Date(new Date(party.startsAt).getTime() - 30 * 60000).toISOString(), to_starts_at: party.startsAt },
+          createdAt: ago(26),
+          readAt: ago(20),
+        }
+      : null,
+    { id: 'n5', recipientId: 'me', kind: 'event_invite', actorId: 'maya', eventId: 'ev1', data: {}, createdAt: ago(46), readAt: ago(40) },
+    {
+      id: 'n6',
+      recipientId: 'maya',
+      kind: 'event_rsvp',
+      actorId: 'k1',
+      eventId: 'ev1',
+      data: { status: 'going', note: 'Bringing my sister!' },
+      createdAt: ago(3),
+    },
+    {
+      id: 'n7',
+      recipientId: 'maya',
+      kind: 'event_rsvp',
+      actorId: 'k2',
+      eventId: 'ev1',
+      data: { status: 'maybe', note: 'Depends on my long run' },
+      createdAt: ago(8),
+    },
+    { id: 'n8', recipientId: 'maya', kind: 'event_rsvp', actorId: 'k4', eventId: 'ev1', data: { status: 'declined' }, createdAt: ago(30), readAt: ago(28) },
+  ];
+  return list.filter((n): n is AppNotification => !!n);
 }
 
 /** Sample stories, posted over the last few hours (they'd vanish after 24). */

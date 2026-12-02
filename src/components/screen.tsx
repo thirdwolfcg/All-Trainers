@@ -14,6 +14,7 @@ export function Screen({
   title,
   subtitle,
   right,
+  eyebrowRight,
   children,
   scroll = true,
   padTop = true,
@@ -24,6 +25,8 @@ export function Screen({
   title?: string;
   subtitle?: string;
   right?: ReactNode;
+  /** Something small on the same line as the eyebrow (a bell), so it doesn't take width from the title. */
+  eyebrowRight?: ReactNode;
   children: ReactNode;
   scroll?: boolean;
   padTop?: boolean;
@@ -46,7 +49,14 @@ export function Screen({
   const header = title ? (
     <View style={styles.header}>
       <View style={{ flex: 1, gap: 6 }}>
-        {eyebrow ? (
+        {eyebrow && eyebrowRight ? (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm }}>
+            <Text variant="eyebrow" color="textSecondary" style={{ flexShrink: 1 }}>
+              {eyebrow}
+            </Text>
+            {eyebrowRight}
+          </View>
+        ) : eyebrow ? (
           <Text variant="eyebrow" color="textSecondary">
             {eyebrow}
           </Text>
@@ -77,10 +87,7 @@ export function Screen({
   }
 
   const scrollView = (
-    <ScrollView
-      style={styles.root}
-      contentContainerStyle={{ paddingTop: top, paddingBottom: Spacing.xxl * 3 }}
-      keyboardShouldPersistTaps="handled">
+    <ScrollView style={styles.root} contentContainerStyle={{ paddingTop: top, paddingBottom: Spacing.xxl * 3 }} keyboardShouldPersistTaps="handled">
       <View style={styles.column}>
         {backButton}
         {header}

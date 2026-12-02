@@ -9,6 +9,7 @@ import { MyClassesPanel } from '@/components/my-classes';
 import { PostIdeaCard } from '@/components/post-idea-card';
 import { PreviewSwitch } from '@/components/preview-switch';
 import { MyEvents, MyInvites } from '@/components/events';
+import { HeadsUp, NotificationBell } from '@/components/notifications';
 import { RateLastClass, RatingSummary } from '@/components/reviews';
 import { SetupGuide } from '@/components/setup-guide';
 import { MyStoryRow, StoryTray } from '@/components/stories';
@@ -127,9 +128,11 @@ function ClientHome() {
           : today
             ? `Hiii ${firstName}! ${today === 1 ? 'One of your people is' : `${today} of your people are`} teaching today.`
             : `Hiii ${firstName}! Here's where your people are teaching this week.`
-      }>
+      }
+      right={<NotificationBell />}>
       <PreviewSwitch />
       <StoryTray />
+      <HeadsUp />
       <MyInvites />
       <RateLastClass />
       <SetupGuide />
@@ -419,6 +422,7 @@ function InstructorWeek() {
   return (
     <Screen
       eyebrow={todayEyebrow()}
+      eyebrowRight={<NotificationBell small />}
       title={`Hiii ${greetName(me.name)}`}
       subtitle={weekLine({ classes: active.length, studios: studiosThisWeek, studioName: store.studio(active[0]?.studioId ?? '')?.name }, lineSeed)}
       right={
@@ -510,7 +514,7 @@ function InstructorWeek() {
         onConfirm={() => {
           if (!askToConfirm) return;
           store.respondToSub(askToConfirm.id, true);
-          toast(`You're covering ${classToConfirm?.title}. It's on your week now.`);
+          toast(`You're covering ${classToConfirm?.title}. It's on your week, and everyone booked plus your followers just got a heads up.`);
         }}
         onClose={() => setConfirmAsk(null)}
       />

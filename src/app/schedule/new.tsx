@@ -158,7 +158,13 @@ export default function NewClass() {
       playlistUrl: playlistUrl.trim() || undefined,
       recipePostId,
     });
-    toast(`${title.trim()} is updated. Your followers see the change right away.`);
+    const moved = startsAt.toISOString() !== editing.startsAt || studioId !== editing.studioId;
+    const told = store.changeAudience(editing.id);
+    toast(
+      moved && told
+        ? `${title.trim()} is updated. We told ${told} ${told === 1 ? 'person' : 'people'} about the new ${startsAt.toISOString() !== editing.startsAt ? 'time' : 'studio'}.`
+        : `${title.trim()} is updated.`,
+    );
     router.back();
   };
 
@@ -204,7 +210,9 @@ export default function NewClass() {
         </Text>
       ) : null}
       <Text variant="body" color="textSecondary">
-        {editing ? 'Changes show up for your followers right away.' : 'Your followers see it the second you post it.'}
+        {editing
+          ? 'Change the time or studio and everyone booked, plus your followers, gets a notification automatically. No Instagram story needed.'
+          : 'Your followers see it the second you post it.'}
       </Text>
 
       <View style={{ marginTop: Spacing.xl, gap: Spacing.xl }}>

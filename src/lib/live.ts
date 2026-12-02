@@ -24,6 +24,8 @@ import type {
   Rsvp,
   EventInvite,
   ZomiEvent,
+  AppNotification,
+  NotificationKind,
   Story,
   Studio,
   SubRequest,
@@ -90,6 +92,8 @@ export type LiveData = {
   /** Events I made or was invited to, and their invites (instructors see all of theirs; clients only their own). */
   events: ZomiEvent[];
   invites: EventInvite[];
+  /** My notifications, newest first. */
+  notifications: AppNotification[];
 };
 
 type Rows<T> = { data: T[] | null; error: { message: string } | null };
@@ -123,6 +127,7 @@ export async function loadLive(me: string, role: Role): Promise<LiveData> {
     reviewsR,
     eventsR,
     invitesR,
+    notesR,
   ] = await Promise.all([
     supabase.from('profiles').select('id, role, display_name, handle, bio, styles, neighborhood, instagram_handle, tiktok_handle, avatar_path'),
     supabase.from('studios').select('id, name, neighborhood, address'),
@@ -169,6 +174,11 @@ export async function loadLive(me: string, role: Role): Promise<LiveData> {
       .order('starts_at')
       .limit(500),
     supabase.from('event_invites').select('event_id, client_id, status, note, invited_at, responded_at').limit(5000),
+    supabase
+      .from('notifications')
+      .select('id, recipient_id, kind, actor_id, class_id, event_id, data, created_at, read_at')
+      .order('created_at', { ascending: false })
+      .limit(150),
   ]);
 
   const profiles = rows(profilesR, 'profiles');
@@ -385,6 +395,17 @@ export async function loadLive(me: string, role: Role): Promise<LiveData> {
       note: i.note ?? undefined,
       invitedAt: new Date(i.invited_at).toISOString(),
       respondedAt: i.responded_at ? new Date(i.responded_at).toISOString() : undefined,
+    })),
+    notifications: rows(notesR, 'notifications').map((n) => ({
+      id: n.id,
+      recipientId: n.recipient_id,
+      kind: n.kind as NotificationKind,
+      actorId: n.actor_id ?? undefined,
+      classId: n.class_id ?? undefined,
+      eventId: n.event_id ?? undefined,
+      data: (n.data ?? {}) as AppNotification['data'],
+      createdAt: new Date(n.created_at).toISOString(),
+      readAt: n.read_at ? new Date(n.read_at).toISOString() : undefined,
     })),
   };
 }
@@ -658,6 +679,13 @@ export const db = {
   },
   async deleteReview(classId: string, me: string): Promise<Err> {
     return err(await supabase.from('class_reviews').delete().eq('class_id', classId).eq('client_id', me));
+  },
+  async markNotificationsRead(ids: string[]): Promise<Err> {
+    if (!ids.length) return undefined;
+    return err(await supabase.from('notifications').update({ read_at: new Date().toISOString() }).in('id', ids));
+  },
+  async clearNotification(id: string): Promise<Err> {
+    return err(await supabase.from('notifications').delete().eq('id', id));
   },
   async saveEvent(e: ZomiEvent): Promise<Err> {
     return err(

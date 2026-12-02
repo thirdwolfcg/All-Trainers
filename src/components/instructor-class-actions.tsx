@@ -25,7 +25,10 @@ export function InstructorClassActions({ session, align = 'end' }: { session: Cl
   const bookedCount = store.bookersOf(session.id).length;
   const upcoming = new Date(session.startsAt).getTime() + session.durationMin * 60000 > Date.now();
 
-  const followers = store.clients.length;
+  const told = store.changeAudience(session.id);
+  const toldLine = told
+    ? `${told} ${told === 1 ? 'person' : 'people'} (everyone booked and your followers) get a notification right away. No need to post about it.`
+    : 'Anyone who books later will see it.';
   const when = `${dayLabel(new Date(session.startsAt))}`;
   const justify = align === 'end' ? 'flex-end' : 'flex-start';
 
@@ -39,7 +42,7 @@ export function InstructorClassActions({ session, align = 'end' }: { session: Cl
           label="Bring it back"
           onPress={() => {
             store.setClassStatus(session.id, 'scheduled');
-            toast(`${session.title} is back on the schedule.`);
+            toast(told ? `${session.title} is back on. We told ${told} ${told === 1 ? 'person' : 'people'}.` : `${session.title} is back on the schedule.`);
           }}
         />
         <Button
@@ -104,12 +107,15 @@ export function InstructorClassActions({ session, align = 'end' }: { session: Cl
       <ConfirmSheet
         open={confirmCancel}
         title={`Cancel ${session.title}?`}
-        body={`It'll show as cancelled for ${when}, and your ${followers} followers will see it. You can bring it back any time.`}
+        body={`It'll show as cancelled for ${when}. ${toldLine} You can bring it back any time.`}
         confirmLabel="Cancel class"
         destructive
         onConfirm={() => {
           store.setClassStatus(session.id, 'cancelled');
-          toast(`${session.title} cancelled.`, { label: 'Undo', onPress: () => store.setClassStatus(session.id, 'scheduled') });
+          toast(told ? `${session.title} cancelled. We told ${told} ${told === 1 ? 'person' : 'people'}.` : `${session.title} cancelled.`, {
+            label: 'Undo',
+            onPress: () => store.setClassStatus(session.id, 'scheduled'),
+          });
         }}
         onClose={() => setConfirmCancel(false)}
       />

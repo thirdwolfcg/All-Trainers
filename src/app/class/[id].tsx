@@ -5,6 +5,7 @@ import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { ClassActions, PostCard, useFollowToggle } from '@/components/cards';
 import { InstructorClassActions } from '@/components/instructor-class-actions';
 import { ClassReviews, RateSheet, Stars } from '@/components/reviews';
+import { ClassChangeNote } from '@/components/notifications';
 import { Screen } from '@/components/screen';
 import { Avatar, Button, Card, Chip, EmptyState, Icon, Text } from '@/components/ui';
 import { Colors, Spacing } from '@/constants/theme';
@@ -55,7 +56,9 @@ export default function ClassDetail() {
             <View style={{ flexDirection: 'row' }}>
               <Chip tone="mint" icon="swap-horizontal" label={`${sub.name} is subbing`} />
             </View>
-          ) : session.status === 'sub_needed' ? (
+          ) : null}
+          {session.status !== 'cancelled' ? <ClassChangeNote classId={session.id} /> : null}
+          {session.status === 'sub_needed' ? (
             <View style={{ flexDirection: 'row' }}>
               <Chip tone="warn" icon="swap-horizontal" label={isOwner ? 'Looking for a sub' : 'Might have a sub'} />
             </View>
