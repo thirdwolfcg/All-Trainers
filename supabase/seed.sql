@@ -2,7 +2,9 @@
 --
 -- HOW TO RUN
 --   Supabase dashboard, SQL Editor, paste this whole file, Run.
---   Needs migrations 0001 through 0021 to have been run first, in order.
+--   Needs migrations 0001 through 0022 to have been run first, in order.
+--   Then run `node scripts/upload-seed-images.mjs` to upload the artwork (portraits, covers,
+--   photo posts and stories). Until then those images just don't show.
 --   Safe to run again: it deletes the previous test data first, then rebuilds it.
 --   Dates are relative to today in Denver, so the schedule always looks current.
 --   Rerun it every few weeks (or before a demo) to roll the calendar forward.
@@ -62,8 +64,11 @@
 --   direct messages (read and unread), a block and reports, and the notifications the
 --   database writes on its own when all of the above happens.
 --
--- NOT COVERED: profile photos and photo posts need real image files in Storage, so test
--- those by uploading in the app. Push notification tokens come from real devices.
+-- IMAGES: every account has an illustrated portrait; classes, studios and events have covers
+-- (Jordan's Rhythm 45 and Theo's Full Body Strength have none, so they show their studio's
+-- cover); there are 6 photo posts and 2 photo stories. The files live in supabase/seed-images
+-- and are uploaded by scripts/upload-seed-images.mjs. Push notification tokens come from
+-- real devices.
 
 -- ---------------------------------------------------------------------------
 -- CLEANUP (removes all test accounts and everything they own)
@@ -198,6 +203,10 @@ from (values
   (17, 'Brandon Shaw', 'Aurora', 20)
 ) as p(n, name, hood, age);
 
+-- Everyone gets their illustrated portrait (uploaded by scripts/upload-seed-images.mjs).
+update public.profiles set avatar_path = id::text || '/seed-avatar.png'
+where id::text like '11111111-%' or id::text like '22222222-%';
+
 -- Birthdays (month and day only), spread so some land today and this week.
 -- share = false means they entered it but didn't agree to share it with instructors.
 insert into public.profile_private (user_id, birthday_month, birthday_day, share_birthday, birthday_shared_at)
@@ -229,6 +238,11 @@ from (values
   (7, 'Sloan''s Lake Park',   'W 17th Ave & Sheridan Blvd',   'Sloan''s Lake', null,                         7),
   (8, 'Ember Hot Yoga',       '45 Broadway',                  'Baker',        'https://example.com/ember',    3)
 ) as s(n, name, addr, hood, web, by);
+
+update public.studios st set cover_path = st.created_by::text || '/seed-' || c.file || '.jpg'
+from (values (1, 'studio-lumen'), (2, 'studio-spoke'), (3, 'studio-stillwater'), (4, 'studio-forge'),
+             (5, 'studio-pointe'), (6, 'studio-knockout'), (7, 'studio-sloans-lake'), (8, 'studio-ember')) as c(n, file)
+where st.id = pg_temp.s(c.n);
 
 insert into public.studio_booking_links (studio_id, platform, url, label, created_by)
 select pg_temp.s(st), platform, url, label, pg_temp.i(by)
@@ -284,6 +298,18 @@ from (values
   (null, 7, 'note',     'Run Club this Saturday', '5K loop around the lake, every pace welcome. Coffee after, on me.', null, false, 22),
   (null, 7, 'recipe',   'Pre-run toast', 'Sourdough, peanut butter, sliced banana, a pinch of salt. Eat it 45 minutes before.', null, false, 90)
 ) as p(pid, n, kind, title, body, link, prem, hrs);
+
+-- Photo posts (files uploaded by scripts/upload-seed-images.mjs).
+insert into public.posts (instructor_id, kind, title, body, media_path, is_premium, created_at)
+select pg_temp.i(n), 'photo', title, body, pg_temp.i(n)::text || '/seed-' || file || '.jpg', prem, now() - make_interval(hours => hrs)
+from (values
+  (1, 'Golden hour at Lumen', 'The light in the studio right before Reformer Flow is unreal. See you at 5:30.', 'post-golden-hour', false, 9),
+  (3, 'Morning light', 'Stillwater at 6:45 AM, before anyone else gets here. My favorite part of the day.', 'post-morning-light', false, 28),
+  (4, 'New rack day', 'The Forge got new kettlebells and a second rack. Lift Lab just got a lot less crowded.', 'post-new-rack', false, 34),
+  (6, 'Fresh bags', 'Six new heavy bags at Knockout. Come break them in.', 'post-new-bags', false, 14),
+  (7, 'Snowy loop', 'Fresh snow on the lake path this morning. Run Club is still on, wear layers.', 'post-snowy-loop', false, 16),
+  (5, 'Grip sock drop', 'New grip socks at Pointe, in every color. Premium folks, yours are waiting at the desk.', 'post-grip-socks', true, 44)
+) as p(n, title, body, file, prem, hrs);
 
 -- ---------------------------------------------------------------------------
 -- Repeating classes: one series row each, then 8 weeks of history and 4 weeks ahead.
@@ -364,6 +390,10 @@ values
    'Ninety minutes on the teaser and nothing else. Small group, lots of hands-on help. Some reformer experience needed.'),
   (pg_temp.i(3), pg_temp.s(3), 'Restorative Workshop', 'yoga', pg_temp.at(-12, '14:00'), pg_temp.at(-12, '16:00'), 'scheduled',
    'Two hours of bolsters, blankets and very long holds. You will fall asleep and that is fine.');
+
+-- Class covers, named after the class (Rhythm 45 and Full Body Strength have none and show their studio's).
+update public.classes set cover_path = instructor_id::text || '/seed-' || trim(both '-' from regexp_replace(lower(title), '[^a-z0-9]+', '-', 'g')) || '.jpg'
+where instructor_id::text like '11111111-%' and title not in ('Rhythm 45', 'Full Body Strength');
 
 -- Maya's recipe goes with Sculpt + Stretch.
 update public.classes set recipe_post_id = '77777777-0000-4000-8000-000000000001'
@@ -611,6 +641,12 @@ from (values
   ('88888888-0000-4000-8000-000000000006', 7, 'Run Club Saturday. Every pace welcome.', 'mint', null, 1000)
 ) as s(sid, n, body, bg, cls, mins_ago);
 
+-- Photo stories (files uploaded by scripts/upload-seed-images.mjs).
+insert into public.stories (instructor_id, media_path, body, background, created_at, expires_at)
+values
+  (pg_temp.i(2), pg_temp.i(2)::text || '/seed-story-ride.jpg', 'Bikes are tuned, playlist is loaded', 'ink', now() - interval '150 minutes', now() - interval '150 minutes' + interval '24 hours'),
+  (pg_temp.i(7), pg_temp.i(7)::text || '/seed-story-lake.jpg', null, 'mint', now() - interval '40 minutes', now() - interval '40 minutes' + interval '24 hours');
+
 -- An expired story from Theo (should not show anywhere).
 insert into public.stories (instructor_id, body, background, created_at, expires_at)
 values (pg_temp.i(4), 'Deadlift day!', 'ink', now() - interval '30 hours', now() - interval '6 hours');
@@ -688,6 +724,12 @@ from (values
   (6, 4), (6, 9), (6, 13), (6, 1)
 ) as v(e, cl)
 where exists (select 1 from public.follows f where f.client_id = pg_temp.c(cl) and f.instructor_id = (select instructor_id from public.events where id = pg_temp.ev(e)));
+
+-- Event covers.
+update public.events e set cover_path = e.instructor_id::text || '/seed-' || c.file || '.jpg'
+from (values (1, 'event-run-club'), (2, 'event-90s-night'), (3, 'event-brunch'), (4, 'event-full-moon'),
+             (5, 'event-holiday-social'), (6, 'event-fight-night')) as c(n, file)
+where e.id = pg_temp.ev(c.n);
 
 -- Answers.
 select pg_temp.rsvp(1, 3, 'going', 'Bringing my roommate!');

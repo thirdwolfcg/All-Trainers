@@ -45,6 +45,9 @@ export type ZomiEvent = {
   goingCount: number;
   cancelled?: boolean;
   createdAt: string;
+  /** Storage path of the event cover (null when removed); coverUrl is what to show. */
+  coverPath?: string | null;
+  coverUrl?: string;
 };
 
 export type Rsvp = 'invited' | 'going' | 'maybe' | 'declined';
@@ -143,6 +146,8 @@ export type Studio = {
   address: string;
   /** Where clients can book this studio's classes. Entered once, shared by every instructor who teaches there. */
   bookingLinks: BookingLink[];
+  /** Cover image, used for the studio's classes that don't have their own. */
+  coverUrl?: string;
 };
 
 export type ClassStatus = 'scheduled' | 'cancelled' | 'sub_needed' | 'subbed';
@@ -169,6 +174,9 @@ export type ClassSession = {
   playlistUrl?: string;
   /** One of the instructor's recipe posts, attached to the class. */
   recipePostId?: string;
+  /** Storage path of the class cover (null when removed); coverUrl is what to show. */
+  coverPath?: string | null;
+  coverUrl?: string;
 };
 
 export type SubRequestStatus = 'pending' | 'accepted' | 'declined' | 'cancelled';

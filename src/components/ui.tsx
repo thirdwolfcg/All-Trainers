@@ -150,9 +150,11 @@ export function Avatar({
   uri?: string;
 }) {
   const shape = { width: size, height: square ? size * 1.25 : size, borderRadius: square ? Radius.sm : size / 2 };
-  if (uri) {
+  const [failed, setFailed] = useState<string>();
+  if (uri && failed !== uri) {
     return (
       <Image
+        onError={() => setFailed(uri)}
         source={{ uri }}
         style={[shape, { backgroundColor: Colors.surface }, ring && { borderWidth: 1.5, borderColor: Colors.primary }]}
         resizeMode="cover"

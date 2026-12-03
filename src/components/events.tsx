@@ -9,6 +9,7 @@ import { useStore } from '@/lib/store';
 import { useToast } from '@/lib/toast';
 import type { Rsvp, ZomiEvent } from '@/lib/types';
 
+import { CoverHero } from './cover-picker';
 import { Avatar, Button, Card, Chip, Icon, SectionHeader, Text } from './ui';
 
 const DAY = 86400000;
@@ -97,11 +98,7 @@ export function MyEvents({ hideEmpty, hideCreate }: { hideEmpty?: boolean; /** W
   if (hideEmpty && !upcoming.length) return null;
   return (
     <View style={{ marginBottom: Spacing.xl }}>
-      <SectionHeader
-        title="Your events"
-        action={hideCreate ? undefined : 'New event'}
-        onAction={hideCreate ? undefined : () => router.push('/event/new')}
-      />
+      <SectionHeader title="Your events" action={hideCreate ? undefined : 'New event'} onAction={hideCreate ? undefined : () => router.push('/event/new')} />
       {upcoming.length ? (
         upcoming.map((e) => <EventRow key={e.id} event={e} />)
       ) : (
@@ -160,6 +157,7 @@ export function MyInvites() {
         };
         return (
           <Card key={e.id} tone="purple" style={{ gap: Spacing.md }}>
+            <CoverHero uri={e.coverUrl} label={`${e.title} cover`} />
             <Pressable
               onPress={() => router.push({ pathname: '/event/[id]', params: { id: e.id } })}
               style={{ flexDirection: 'row', gap: Spacing.md }}

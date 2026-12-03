@@ -77,6 +77,8 @@ export type Store = {
   /** Save my stars and/or comment for a class (creates or updates). */
   saveReview: (classId: string, r: { rating?: number; comment?: string }) => void;
   deleteReview: (classId: string) => void;
+  /** The cover a class shows: its own, or its studio's. */
+  coverFor: (c: ClassSession) => string | undefined;
   /** What changed that I should know about (written by the database, never by hand), newest first. */
   notifications: AppNotification[];
   unreadCount: number;
@@ -458,6 +460,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         setReviews((prev) => prev.filter((r) => !(r.classId === classId && r.clientId === meId)));
         save(() => db.deleteReview(classId, meId), 'that');
       },
+      coverFor: (c) => c.coverUrl ?? studios.find((s) => s.id === c.studioId)?.coverUrl,
       notifications: notifications.filter((n) => n.recipientId === meId && !(n.actorId && blocked.has(n.actorId))),
       unreadCount: notifications.filter((n) => n.recipientId === meId && !n.readAt && !(n.actorId && blocked.has(n.actorId))).length,
       markNotificationsRead(ids) {

@@ -4,6 +4,7 @@ import { Linking, Pressable, StyleSheet, View } from 'react-native';
 
 import { ClassActions, PostCard, useFollowToggle } from '@/components/cards';
 import { ClassPrepPanel } from '@/components/class-prep';
+import { CoverHero } from '@/components/cover-picker';
 import { InstructorClassActions } from '@/components/instructor-class-actions';
 import { ClassReviews, RateSheet, Stars } from '@/components/reviews';
 import { ClassChangeNote } from '@/components/notifications';
@@ -47,6 +48,7 @@ export default function ClassDetail() {
     <>
       <Stack.Screen options={{ title: '' }} />
       <Screen nav padTop={false}>
+        <CoverHero uri={store.coverFor(session)} label={`${session.title} cover`} />
         <View style={{ gap: Spacing.sm, marginBottom: Spacing.xl }}>
           <Text variant="eyebrow" color="textSecondary">
             {canPrep ? 'Class management' : dayLabel(start)} · {styleLabel(session.style)}

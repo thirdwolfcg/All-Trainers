@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 
 import { InviteSheet, RSVP_LABEL, isPastEvent, spotsLine } from '@/components/events';
+import { CoverHero } from '@/components/cover-picker';
 import { SafetyMenu } from '@/components/safety-menu';
 import { Screen } from '@/components/screen';
 import { Avatar, Button, Card, Chip, EmptyState, Field, Icon, Text } from '@/components/ui';
@@ -47,6 +48,7 @@ export default function EventDetail() {
         }}
       />
       <Screen padTop={false}>
+        <CoverHero uri={event.coverUrl} label={`${event.title} cover`} />
         {event.cancelled ? (
           <Card tone="gray" style={{ marginBottom: Spacing.lg, flexDirection: 'row', gap: Spacing.sm, alignItems: 'center' }}>
             <Icon name="close-circle-outline" size={20} color="blushDeep" />

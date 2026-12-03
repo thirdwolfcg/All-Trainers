@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { ConfirmSheet } from '@/components/confirm-sheet';
 import { DatePicker } from '@/components/date-picker';
+import { CoverPicker, type CoverValue } from '@/components/cover-picker';
 import { Screen } from '@/components/screen';
 import { TimeRange } from '@/components/time-range';
 import { Button, Card, Chip, Field, Text } from '@/components/ui';
@@ -43,6 +44,7 @@ export default function NewClass() {
   const editing = edit ? store.classes.find((c) => c.id === edit && c.instructorId === store.meId) : undefined;
   const [title, setTitle] = useState(editing?.title ?? '');
   const [description, setDescription] = useState(editing?.description ?? '');
+  const [cover, setCover] = useState<CoverValue>({ path: editing?.coverPath, url: editing?.coverUrl });
   const [style, setStyle] = useState<Style>(editing?.style ?? me?.styles[0] ?? 'pilates');
   const [studioId, setStudioId] = useState(editing?.studioId ?? store.studios[0]?.id ?? '');
   const [date, setDate] = useState(() => {
@@ -163,6 +165,8 @@ export default function NewClass() {
       durationMin: duration,
       playlistUrl: playlistUrl.trim() || undefined,
       recipePostId,
+      coverPath: cover.path,
+      coverUrl: cover.url,
     });
     const moved = startsAt.toISOString() !== editing.startsAt || studioId !== editing.studioId;
     const told = store.changeAudience(editing.id);
@@ -187,6 +191,8 @@ export default function NewClass() {
       durationMin: duration,
       playlistUrl: playlistUrl.trim() || undefined,
       recipePostId,
+      coverPath: cover.path,
+      coverUrl: cover.url,
     };
     const dates = occurrences();
     store.addClasses(
@@ -423,6 +429,7 @@ export default function NewClass() {
 
       <Label>Extras (optional)</Label>
       <View style={{ gap: Spacing.lg }}>
+        <CoverPicker value={cover} onChange={setCover} fallbackUrl={store.studio(studioId)?.coverUrl} />
         <Field
           label="Class playlist"
           value={playlistUrl}
@@ -454,7 +461,13 @@ export default function NewClass() {
 
       {editing ? (
         <>
-          <Button label={saving ? 'Saving…' : 'Save changes'} icon="checkmark" disabled={!canPost || saving} onPress={saveEdit} style={{ marginTop: Spacing.xxl }} />
+          <Button
+            label={saving ? 'Saving…' : 'Save changes'}
+            icon="checkmark"
+            disabled={!canPost || saving}
+            onPress={saveEdit}
+            style={{ marginTop: Spacing.xxl }}
+          />
           <View style={{ marginTop: Spacing.xl, gap: Spacing.sm }}>
             <Button kind="ghost" icon="trash-outline" label="Delete this class" onPress={() => setConfirmDelete('one')} />
             {laterInSeries > 1 ? (

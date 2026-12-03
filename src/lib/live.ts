@@ -46,6 +46,26 @@ export function uuid(): string {
 }
 
 export const POST_PHOTOS_BUCKET = 'post-photos';
+export const COVERS_BUCKET = 'covers';
+
+/** Public URL for a cover image path (or a full URL, used by preview mode). */
+export function coverUrl(path: string | null | undefined): string | undefined {
+  if (!path) return undefined;
+  if (/^https?:\/\//.test(path)) return path;
+  return supabase.storage.from(COVERS_BUCKET).getPublicUrl(path).data.publicUrl;
+}
+
+/**
+ * Cover paths for studios, classes and events, by id. Loaded separately so a
+ * database without migration 0022 (no cover_path column yet) just has no covers.
+ */
+async function loadCovers(table: 'studios' | 'classes' | 'events'): Promise<Record<string, string>> {
+  const r = await supabase.from(table).select('id, cover_path').not('cover_path', 'is', null).limit(5000);
+  if (r.error) return {};
+  const out: Record<string, string> = {};
+  ((r.data ?? []) as unknown as { id: string; cover_path: string }[]).forEach((row) => (out[row.id] = row.cover_path));
+  return out;
+}
 export const AVATARS_BUCKET = 'avatars';
 
 /** Public URL for a profile photo path. A changed photo gets a new path, so caches never show an old one. */
@@ -385,6 +405,15 @@ export async function loadLive(me: string, role: Role): Promise<LiveData> {
     });
   }
 
+  const [studioCovers, classCovers, eventCovers] = await Promise.all([loadCovers('studios'), loadCovers('classes'), loadCovers('events')]);
+  studios.forEach((st) => (st.coverUrl = coverUrl(studioCovers[st.id])));
+  classes.forEach((c) => {
+    if (classCovers[c.id]) {
+      c.coverPath = classCovers[c.id];
+      c.coverUrl = coverUrl(classCovers[c.id]);
+    }
+  });
+
   return {
     instructors,
     studios,
@@ -429,6 +458,8 @@ export async function loadLive(me: string, role: Role): Promise<LiveData> {
       goingCount: e.going_count ?? 0,
       cancelled: !!e.cancelled_at,
       createdAt: new Date(e.created_at).toISOString(),
+      coverPath: eventCovers[e.id],
+      coverUrl: coverUrl(eventCovers[e.id]),
     })),
     invites: rows(invitesR, 'event invites').map((i) => ({
       eventId: i.event_id,
@@ -564,6 +595,34 @@ export async function uploadAvatar(me: string, uri: string): Promise<{ path?: st
   return uploadImage(AVATARS_BUCKET, me, uri, 3 * 1024 * 1024);
 }
 
+/**
+ * Upload a cover image to covers/<me>/<random>.<ext> and return its storage path.
+ * React Native's Blob has no arrayBuffer() (browsers do), so phones read the file with FileReader.
+ */
+export async function uploadCover(me: string, uri: string, mimeHint?: string | null): Promise<{ path?: string; error?: string }> {
+  try {
+    const blob = await (await fetch(uri)).blob();
+    const type = mimeHint || blob.type || 'image/jpeg';
+    if (!type.startsWith('image/')) return { error: 'That file isn’t a photo.' };
+    const body: ArrayBuffer =
+      typeof (blob as Blob & { arrayBuffer?: unknown }).arrayBuffer === 'function'
+        ? await blob.arrayBuffer()
+        : await new Promise<ArrayBuffer>((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result as ArrayBuffer);
+            reader.onerror = () => reject(new Error('Couldn’t read that photo.'));
+            reader.readAsArrayBuffer(blob);
+          });
+    if (body.byteLength > 5 * 1024 * 1024) return { error: 'That photo is over 5 MB. Try a smaller one.' };
+    const ext = type.split('/')[1]?.replace('jpeg', 'jpg') || 'jpg';
+    const path = `${me}/${uuid()}.${ext}`;
+    const { error } = await supabase.storage.from(COVERS_BUCKET).upload(path, body, { contentType: type, upsert: false });
+    return error ? { error: error.message } : { path };
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : 'Upload failed.' };
+  }
+}
+
 /* ---------- writes ---------- */
 
 const toRow = (c: ClassSession) => ({
@@ -581,6 +640,8 @@ const toRow = (c: ClassSession) => ({
   series_id: c.seriesId ?? null,
   playlist_url: c.playlistUrl ?? null,
   recipe_post_id: c.recipePostId ?? null,
+  // Only sent when set or removed, so saving still works before migration 0022 adds the column.
+  ...(c.coverPath === undefined ? {} : { cover_path: c.coverPath }),
 });
 
 export type SeriesInfo = {
@@ -805,6 +866,7 @@ export const db = {
         address: e.address || null,
         link_url: e.linkUrl || null,
         capacity: e.capacity ?? null,
+        ...(e.coverPath === undefined ? {} : { cover_path: e.coverPath }),
       }),
     );
   },

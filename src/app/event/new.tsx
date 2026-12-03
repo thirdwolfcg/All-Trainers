@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { DatePicker } from '@/components/date-picker';
+import { CoverPicker, type CoverValue } from '@/components/cover-picker';
 import { Screen } from '@/components/screen';
 import { TimeRange } from '@/components/time-range';
 import { Button, Chip, Field, Text } from '@/components/ui';
@@ -47,6 +48,7 @@ export default function NewEvent() {
   const [address, setAddress] = useState(editing?.address ?? '');
   const [linkUrl, setLinkUrl] = useState(editing?.linkUrl ?? '');
   const [capacity, setCapacity] = useState(editing?.capacity ? String(editing.capacity) : '');
+  const [cover, setCover] = useState<CoverValue>({ path: editing?.coverPath, url: editing?.coverUrl });
   const [tried, setTried] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -83,6 +85,8 @@ export default function NewEvent() {
       address: address.trim() || undefined,
       linkUrl: link,
       capacity: cap,
+      coverPath: cover.path,
+      coverUrl: cover.url,
       cancelled: editing?.cancelled,
     });
     setCalendarSelectedDay(startsAt);
@@ -177,6 +181,9 @@ export default function NewEvent() {
       </View>
 
       <Label>Extras (optional)</Label>
+      <View style={{ marginBottom: Spacing.lg }}>
+        <CoverPicker value={cover} onChange={setCover} />
+      </View>
       <View style={{ gap: Spacing.lg }}>
         <Field
           label="Guest limit"

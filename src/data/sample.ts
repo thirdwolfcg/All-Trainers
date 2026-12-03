@@ -4,6 +4,7 @@
  * today so the schedule always looks current.
  */
 import { addDays, startOfDay } from '@/lib/dates';
+import { seedAvatar, seedClassCover, seedEventCover, seedStudioCover } from './seed-art';
 import type {
   AppNotification,
   AttendanceEntry,
@@ -133,6 +134,10 @@ export const instructors: Instructor[] = [
   },
 ];
 
+// Preview mode shows the same artwork as the seeded test accounts.
+studios.forEach((st) => (st.coverUrl ??= seedStudioCover(st.name)));
+instructors.forEach((ins) => (ins.photoUrl ??= seedAvatar(ins.name)));
+
 type Slot = {
   instructorId: string;
   studioId: string;
@@ -215,6 +220,7 @@ export function buildClasses(now = new Date()): ClassSession[] {
       status: s.status ?? 'scheduled',
       note: s.note,
       description: descriptions[s.title],
+      coverUrl: seedClassCover(s.title),
       // A couple of classes come with extras so the class page shows them off.
       ...(s.title === 'Reformer Flow' ? { playlistUrl: 'https://open.spotify.com', recipePostId: 'p2' } : {}),
       ...(s.title === 'Throwback Ride' ? { playlistUrl: 'https://open.spotify.com' } : {}),
@@ -391,6 +397,7 @@ export function buildEvents(now = new Date()): { events: ZomiEvent[]; invites: E
     inv('ev3', 'k6', 'going', 20),
     inv('ev3', 'k7', 'declined', 20),
   ];
+  events.forEach((e) => (e.coverUrl ??= seedEventCover(e.title)));
   return { events, invites };
 }
 
@@ -476,6 +483,10 @@ export function buildStories(classes: ClassSession[], now = new Date()): Story[]
 }
 
 export function buildMayaClients(now = new Date()): Client[] {
+  return buildMayaClientsRaw(now).map((c) => ({ ...c, photoUrl: c.photoUrl ?? (c.id === 'me' ? undefined : seedAvatar(c.name)) }));
+}
+
+function buildMayaClientsRaw(now: Date): Client[] {
   return [
     {
       id: 'me',

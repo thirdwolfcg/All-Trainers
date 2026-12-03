@@ -12,6 +12,7 @@ import { useToast } from '@/lib/toast';
 import { styleLabel, type ClassSession, type Instructor, type Post } from '@/lib/types';
 
 import { BookingSheet } from './booking-sheet';
+import { CoverThumb } from './cover-picker';
 import { ConfirmSheet } from './confirm-sheet';
 import { Avatar, Button, Chip, Icon, Row, Text, type IconName } from './ui';
 import { SafetyMenu } from './safety-menu';
@@ -298,6 +299,7 @@ export function ClassCard({ session, showInstructor = true }: { session: ClassSe
 
         <ClassActions session={session} />
       </View>
+      <CoverThumb uri={store.coverFor(session)} />
     </Row>
   );
 }
@@ -439,12 +441,11 @@ export function PostCard({
 
   const isOwner = store.role === 'instructor' && store.meId === post.instructorId;
   const openPost = () => router.push({ pathname: '/post/[id]', params: { id: post.id } });
-  const menu =
-    isOwner ? (
-      <PostOwnerMenu post={post} />
-    ) : post.instructorId !== store.meId ? (
-      <SafetyMenu targetType="post" targetId={post.id} personId={instructor.id} personName={instructor.name} size={18} />
-    ) : null;
+  const menu = isOwner ? (
+    <PostOwnerMenu post={post} />
+  ) : post.instructorId !== store.meId ? (
+    <SafetyMenu targetType="post" targetId={post.id} personId={instructor.id} personName={instructor.name} size={18} />
+  ) : null;
 
   if (variant === 'compact') {
     return (
@@ -466,7 +467,9 @@ export function PostCard({
           {post.imageUrl ? (
             <Image source={{ uri: post.imageUrl }} style={styles.weekHero} resizeMode="cover" accessibilityLabel={`Photo for ${post.title}`} />
           ) : (
-            <View style={[styles.weekHero, styles.weekHeroFallback, { backgroundColor: KIND_ART[post.kind] }]} accessibilityLabel={`${postKindLabel[post.kind]} post`}>
+            <View
+              style={[styles.weekHero, styles.weekHeroFallback, { backgroundColor: KIND_ART[post.kind] }]}
+              accessibilityLabel={`${postKindLabel[post.kind]} post`}>
               <Icon name={postIcons[post.kind]} size={40} color="primary" />
             </View>
           )}
