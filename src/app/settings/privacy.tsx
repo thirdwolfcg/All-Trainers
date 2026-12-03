@@ -29,7 +29,7 @@ const forInstructors: Item[] = [
     title: 'Your profile and schedule',
     body: 'Public, so clients can find you. That includes your name, handle, bio, socials and classes.',
   },
-  { icon: 'document-lock-outline', title: 'Your client notes', body: 'Only you can see them. Clients never do, and neither do other instructors.' },
+  { icon: 'document-lock-outline', title: 'Your member notes', body: 'Likes, weights, prep and private notes. Only you can see them — members never do, and neither do other instructors.' },
   { icon: 'chatbubbles-outline', title: 'Your messages', body: 'Only you and the client in the conversation can read them.' },
   { icon: 'diamond-outline', title: 'Premium posts', body: 'Only you and your premium subscribers can open them.' },
 ];

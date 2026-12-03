@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Colors, Spacing } from '@/constants/theme';
@@ -57,16 +58,22 @@ function classStatusTag(session: ClassSession, store: ReturnType<typeof useStore
 
 function CompactClassRow({ session, showActions }: { session: ClassSession; showActions: boolean }) {
   const store = useStore();
+  const [now] = useState(() => Date.now());
   const studio = store.studio(session.studioId);
-  if (!studio) return null;
-
   const start = new Date(session.startsAt);
   const { time, meridiem } = clock(start);
   const cancelled = session.status === 'cancelled';
-  const booked = store.bookersOf(session.id).length;
+  const bookerIds = store.bookersOf(session.id);
+  const booked = bookerIds.length;
+  const prepFocus = bookerIds.filter((id) => {
+    const c = store.clients.find((x) => x.id === id);
+    return c && (c.prepNotes?.trim() || c.needs?.trim() || c.avoid?.trim());
+  }).length;
   const status = classStatusTag(session, store);
-  const past = start.getTime() <= Date.now();
+  const past = start.getTime() <= now;
   const reviews = past ? store.reviewsFor(session.id) : [];
+
+  if (!studio) return null;
 
   const openDetails = () => router.push({ pathname: '/class/[id]', params: { id: session.id } });
 
@@ -108,7 +115,7 @@ function CompactClassRow({ session, showActions }: { session: ClassSession; show
               ) : null}
               {booked > 0 && !status ? (
                 <Text variant="smallStrong" color="textSecondary">
-                  {booked} booked
+                  {booked} booked{prepFocus ? ` · ${prepFocus} to prep` : ''}
                 </Text>
               ) : null}
             </View>

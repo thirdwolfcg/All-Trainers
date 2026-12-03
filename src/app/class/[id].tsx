@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 
 import { ClassActions, PostCard, useFollowToggle } from '@/components/cards';
+import { ClassPrepPanel } from '@/components/class-prep';
 import { InstructorClassActions } from '@/components/instructor-class-actions';
 import { ClassReviews, RateSheet, Stars } from '@/components/reviews';
 import { ClassChangeNote } from '@/components/notifications';
@@ -18,6 +19,7 @@ export default function ClassDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const store = useStore();
   const toggleFollow = useFollowToggle();
+  const [now] = useState(() => Date.now());
   const session = store.classes.find((c) => c.id === id);
   const instructor = session ? store.instructor(session.instructorId) : undefined;
   const updates = session ? store.classUpdates.filter((u) => u.classId === session.id) : [];
@@ -35,9 +37,11 @@ export default function ClassDetail() {
   const start = new Date(session.startsAt);
   const sub = session.subInstructorId ? store.instructor(session.subInstructorId) : undefined;
   const isOwner = store.role === 'instructor' && store.meId === session.instructorId;
+  const isCovering = store.role === 'instructor' && session.subInstructorId === store.meId;
+  const canPrep = (isOwner || isCovering) && session.status !== 'cancelled';
   const isClient = store.role === 'client';
   const following = store.following.has(instructor.id);
-  const started = new Date(session.startsAt).getTime() <= Date.now();
+  const started = start.getTime() <= now;
 
   return (
     <>
@@ -45,7 +49,8 @@ export default function ClassDetail() {
       <Screen nav padTop={false}>
         <View style={{ gap: Spacing.sm, marginBottom: Spacing.xl }}>
           <Text variant="eyebrow" color="textSecondary">
-            {dayLabel(start)} · {styleLabel(session.style)}
+            {canPrep ? 'Class management' : dayLabel(start)} · {styleLabel(session.style)}
+            {canPrep ? ` · ${dayLabel(start)}` : ''}
           </Text>
           <Text variant="display">{session.title}</Text>
           {session.status === 'cancelled' ? (
@@ -70,24 +75,28 @@ export default function ClassDetail() {
           <Fact icon="location-outline" title={studio.name} sub={`${studio.address} · ${studio.neighborhood}`} />
         </View>
 
-        <Pressable
-          onPress={() => router.push({ pathname: '/instructor/[id]', params: { id: instructor.id } })}
-          style={styles.instructor}
-          accessibilityRole="link"
-          accessibilityLabel={`See ${instructor.name}'s profile`}>
-          <Avatar name={instructor.name} size={48} uri={store.photoOf(instructor.id)} />
-          <View style={{ flex: 1, gap: 2 }}>
-            <Text variant="eyebrow" color="textSecondary">
-              Your instructor
-            </Text>
-            <Text variant="heading">{instructor.name}</Text>
-          </View>
-          {isClient ? (
-            <Button size="sm" kind={following ? 'soft' : 'primary'} label={following ? 'Following' : 'Follow'} onPress={() => toggleFollow(instructor)} />
-          ) : (
-            <Icon name="chevron-forward" size={18} color="textSecondary" />
-          )}
-        </Pressable>
+        {canPrep ? <ClassPrepPanel session={session} /> : null}
+
+        {!canPrep ? (
+          <Pressable
+            onPress={() => router.push({ pathname: '/instructor/[id]', params: { id: instructor.id } })}
+            style={styles.instructor}
+            accessibilityRole="link"
+            accessibilityLabel={`See ${instructor.name}'s profile`}>
+            <Avatar name={instructor.name} size={48} uri={store.photoOf(instructor.id)} />
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text variant="eyebrow" color="textSecondary">
+                Your instructor
+              </Text>
+              <Text variant="heading">{instructor.name}</Text>
+            </View>
+            {isClient ? (
+              <Button size="sm" kind={following ? 'soft' : 'primary'} label={following ? 'Following' : 'Follow'} onPress={() => toggleFollow(instructor)} />
+            ) : (
+              <Icon name="chevron-forward" size={18} color="textSecondary" />
+            )}
+          </Pressable>
+        ) : null}
 
         {updates.length ? (
           <View style={{ gap: Spacing.sm, marginTop: Spacing.xl }}>
@@ -140,7 +149,7 @@ export default function ClassDetail() {
 
         {/* After the class: clients who took it can rate it; the instructor who taught it sees the reviews. */}
         {isClient && store.classesTaken().some((c) => c.id === session.id) ? <MyClassReview cls={session} /> : null}
-        {started && (isOwner || (store.role === 'instructor' && session.subInstructorId === store.meId)) ? (
+        {started && (isOwner || isCovering) ? (
           <View style={{ marginBottom: Spacing.xl }}>
             <ClassReviews cls={session} />
           </View>

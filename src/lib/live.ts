@@ -329,18 +329,60 @@ export async function loadLive(me: string, role: Role): Promise<LiveData> {
 
   let clients: Client[] = [];
   if (role === 'instructor') {
-    const [listR, notesR] = await Promise.all([supabase.rpc('instructor_client_list'), supabase.from('client_notes').select('client_id, notes, preferences')]);
-    const notes: Record<string, string> = {};
-    rows(notesR, 'client notes').forEach((n) => (notes[n.client_id] = n.notes ?? n.preferences ?? ''));
-    clients = rows(listR as Rows<Record<string, never>>, 'client list').map((c: Record<string, never>) => ({
-      id: c.client_id,
-      name: c.display_name,
-      birthday: c.birthday_month && c.birthday_day ? { month: c.birthday_month, day: c.birthday_day } : undefined,
-      followedAt: new Date(c.followed_at).toISOString(),
-      isPremium: !!c.is_premium,
-      preferences: notes[c.client_id] || undefined,
-      photoUrl: avatarUrl(c.avatar_path),
-    }));
+    type CareRow = {
+      client_id: string;
+      notes?: string | null;
+      preferences?: string | null;
+      likes?: string | null;
+      avoid?: string | null;
+      needs?: string | null;
+      exercises?: string | null;
+      weights?: string | null;
+      prep_notes?: string | null;
+    };
+    const listP = supabase.rpc('instructor_client_list');
+    // Prefer full member-care columns; fall back if newer migrations aren't applied yet.
+    // Columns come from migrations 0020/0021 — select strings aren't in generated DB types.
+    const careSelects = [
+      'client_id, notes, preferences, likes, avoid, needs, exercises, weights, prep_notes',
+      'client_id, notes, preferences, likes, weights, prep_notes',
+      'client_id, notes, preferences',
+    ];
+    let notesRows: CareRow[] = [];
+    let lastErr: { message: string } | null = null;
+    for (const sel of careSelects) {
+      const notesR = await supabase.from('client_notes').select(sel as 'client_id');
+      if (!notesR.error) {
+        notesRows = (notesR.data as unknown as CareRow[]) ?? [];
+        lastErr = null;
+        break;
+      }
+      lastErr = notesR.error;
+    }
+    if (lastErr) throw new Error(`client notes: ${lastErr.message}`);
+    const listR = await listP;
+    const care: Record<string, CareRow> = {};
+    notesRows.forEach((n) => {
+      care[n.client_id] = n;
+    });
+    clients = rows(listR as Rows<Record<string, never>>, 'client list').map((c: Record<string, never>) => {
+      const n = care[c.client_id];
+      return {
+        id: c.client_id,
+        name: c.display_name,
+        birthday: c.birthday_month && c.birthday_day ? { month: c.birthday_month, day: c.birthday_day } : undefined,
+        followedAt: new Date(c.followed_at).toISOString(),
+        isPremium: !!c.is_premium,
+        preferences: (n?.notes ?? n?.preferences) || undefined,
+        likes: n?.likes || undefined,
+        avoid: n?.avoid || undefined,
+        needs: n?.needs || undefined,
+        exercises: n?.exercises || undefined,
+        weights: n?.weights || undefined,
+        prepNotes: n?.prep_notes || undefined,
+        photoUrl: avatarUrl(c.avatar_path),
+      };
+    });
   }
 
   return {
@@ -622,14 +664,35 @@ export const db = {
     return err(await supabase.from('profiles').update(row).eq('id', me));
   },
   async saveNotes(me: string, clientId: string, notes: string): Promise<Err> {
-    return err(
-      await supabase
-        .from('client_notes')
-        .upsert(
-          { instructor_id: me, client_id: clientId, notes: notes || null, updated_at: new Date().toISOString() },
-          { onConflict: 'instructor_id,client_id' },
-        ),
-    );
+    return this.saveMemberCare(me, clientId, { preferences: notes });
+  },
+  /** Upsert instructor-private member care for class prep. */
+  async saveMemberCare(
+    me: string,
+    clientId: string,
+    care: {
+      preferences?: string;
+      likes?: string;
+      avoid?: string;
+      needs?: string;
+      exercises?: string;
+      weights?: string;
+      prepNotes?: string;
+    },
+  ): Promise<Err> {
+    const row: Record<string, unknown> = {
+      instructor_id: me,
+      client_id: clientId,
+      updated_at: new Date().toISOString(),
+    };
+    if (care.preferences !== undefined) row.notes = care.preferences || null;
+    if (care.likes !== undefined) row.likes = care.likes || null;
+    if (care.avoid !== undefined) row.avoid = care.avoid || null;
+    if (care.needs !== undefined) row.needs = care.needs || null;
+    if (care.exercises !== undefined) row.exercises = care.exercises || null;
+    if (care.weights !== undefined) row.weights = care.weights || null;
+    if (care.prepNotes !== undefined) row.prep_notes = care.prepNotes || null;
+    return err(await supabase.from('client_notes').upsert(row, { onConflict: 'instructor_id,client_id' }));
   },
   async requestSub(r: SubRequest): Promise<Err> {
     return err(

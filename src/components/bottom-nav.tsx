@@ -22,7 +22,7 @@ export function navItems(isInstructor: boolean): Item[] {
     ? [
         { label: 'My Week', href: '/', icon: 'home-outline' },
         { label: 'Feed', href: '/feed', icon: 'newspaper-outline' },
-        { label: 'Clients', href: '/activity', icon: 'people-outline' },
+        { label: 'Members', href: '/activity', icon: 'people-outline' },
         { label: 'Messages', href: '/messages', icon: 'chatbubbles-outline' },
       ]
     : [
@@ -44,7 +44,7 @@ export function BottomNav() {
   const [createOpen, setCreateOpen] = useState(false);
   const items = navItems(isInstructor);
   const actions = createActionsForPath(pathname);
-  // Instructor: My Week | Feed | Create | Clients | Messages
+  // Instructor: My Week | Feed | Create | Members | Messages
   // Create sits after Feed (index 1).
   const before = isInstructor ? items.slice(0, 2) : items;
   const after = isInstructor ? items.slice(2) : [];

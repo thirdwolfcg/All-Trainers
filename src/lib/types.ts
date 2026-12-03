@@ -199,13 +199,30 @@ export type Post = {
 
 export type Birthday = { month: number; day: number };
 
+/**
+ * A follower on the instructor's Members roster. Care fields are private to
+ * that instructor — used to prep group class with an individual focus.
+ */
 export type Client = {
   id: string;
   name: string;
   birthday?: Birthday;
   followedAt: string; // ISO
   isPremium: boolean;
+  /** Freeform private notes (goals, life context, anything else). */
   preferences?: string;
+  /** What they love — music, moves, cues, vibe, spot in the room. */
+  likes?: string;
+  /** What to skip or soften — dislikes, irritations, no-gos. */
+  avoid?: string;
+  /** Modifications, props, pacing, injuries, access needs. */
+  needs?: string;
+  /** Go-to or recommended exercises / variations for them. */
+  exercises?: string;
+  /** Working loads: springs, dumbbells, bodyweight, progression notes. */
+  weights?: string;
+  /** What to set up or remember before their next class with you. */
+  prepNotes?: string;
   photoUrl?: string;
 };
 

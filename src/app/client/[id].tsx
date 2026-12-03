@@ -5,27 +5,50 @@ import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { RSVP_LABEL, isPastEvent } from '@/components/events';
 import { SafetyMenu } from '@/components/safety-menu';
 import { Screen } from '@/components/screen';
-import { Avatar, Button, Card, Chip, EmptyState, Icon, Text } from '@/components/ui';
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { Avatar, Button, Card, Chip, EmptyState, Field, Icon, Text } from '@/components/ui';
+import { Colors, FontFamily, Radius, Spacing } from '@/constants/theme';
 import { birthdayLabel, daysUntilBirthday, sinceLabel } from '@/lib/dates';
-import { useStore } from '@/lib/store';
 import { clientName } from '@/lib/names';
+import { useStore } from '@/lib/store';
 import { useToast } from '@/lib/toast';
+import type { Client } from '@/lib/types';
+
+type CareDraft = {
+  likes: string;
+  avoid: string;
+  needs: string;
+  exercises: string;
+  weights: string;
+  prepNotes: string;
+  preferences: string;
+};
+
+function careFrom(client: Client): CareDraft {
+  return {
+    likes: client.likes ?? '',
+    avoid: client.avoid ?? '',
+    needs: client.needs ?? '',
+    exercises: client.exercises ?? '',
+    weights: client.weights ?? '',
+    prepNotes: client.prepNotes ?? '',
+    preferences: client.preferences ?? '',
+  };
+}
 
 export default function ClientDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const store = useStore();
   const client = store.clients.find((c) => c.id === id);
-  const [notes, setNotes] = useState(client?.preferences ?? '');
 
   if (!client) {
     return (
       <Screen nav padTop={false}>
-        <EmptyState icon="person-outline" title="Client not found" body="They may have unfollowed." />
+        <EmptyState icon="person-outline" title="Member not found" body="They may have unfollowed." />
       </Screen>
     );
   }
 
+  const first = client.name.split(' ')[0];
   const visits = store.attendance.filter((a) => a.clientId === client.id && a.instructorId === store.meId).sort((a, b) => b.date.localeCompare(a.date));
   const byStudio = new Map<string, number>();
   visits.forEach((v) => byStudio.set(v.studioId, (byStudio.get(v.studioId) ?? 0) + 1));
@@ -70,7 +93,7 @@ export default function ClientDetail() {
 
         <Button
           icon="chatbubble-outline"
-          label={`Message ${client.name.split(' ')[0]}`}
+          label={`Message ${first}`}
           onPress={() => {
             const conv = store.conversationWith(store.meId, client.id);
             router.push({ pathname: '/chat/[id]', params: { id: conv.id } });
@@ -112,29 +135,142 @@ export default function ClientDetail() {
           </Card>
         ) : null}
 
-        <ClientEvents clientId={client.id} first={client.name.split(' ')[0]} />
+        <ClientEvents clientId={client.id} first={first} />
 
-        <Text variant="heading" style={{ marginBottom: Spacing.sm }}>
-          Your notes
+        {/* key remounts draft state when switching members */}
+        <MemberCareEditor key={client.id} client={client} first={first} />
+      </Screen>
+    </>
+  );
+}
+
+function MemberCareEditor({ client, first }: { client: Client; first: string }) {
+  const store = useStore();
+  const [care, setCare] = useState(() => careFrom(client));
+
+  const saveField = <K extends keyof CareDraft>(key: K) => {
+    const trimmed = care[key].trim();
+    const current = (client[key] ?? '').trim();
+    if (trimmed !== current) store.updateClient(client.id, { [key]: trimmed });
+  };
+
+  const setField = <K extends keyof CareDraft>(key: K, value: string) => {
+    setCare((prev) => ({ ...prev, [key]: value }));
+  };
+
+  return (
+    <>
+      <Text variant="heading" style={{ marginBottom: Spacing.xs }}>
+        Member care
+      </Text>
+      <Text variant="small" color="textSecondary" style={{ marginBottom: Spacing.lg }}>
+        These show up on class prep when {first} is booked. Private to you — saves when you tap away.
+      </Text>
+
+      <Card tone="purple" style={{ gap: Spacing.md, marginBottom: Spacing.lg }}>
+        <View style={styles.sectionLabel}>
+          <Icon name="sparkles-outline" size={16} color="primaryDeep" />
+          <Text variant="eyebrow" color="primaryDeep">
+            Prep for next class
+          </Text>
+        </View>
+        <TextInput
+          value={care.prepNotes}
+          onChangeText={(v) => setField('prepNotes', v)}
+          onBlur={() => saveField('prepNotes')}
+          placeholder={`What to set up or say for ${first} next time`}
+          placeholderTextColor={Colors.textMuted}
+          multiline
+          style={[styles.notes, styles.prepInput]}
+        />
+      </Card>
+
+      <View style={styles.careBlock}>
+        <Field
+          label="Likes"
+          hint="Music, moves, cues, spot in the room — what lights them up."
+          value={care.likes}
+          onChangeText={(v) => setField('likes', v)}
+          onBlur={() => saveField('likes')}
+          placeholder="Jumpboard, front row, hip-hop…"
+          multiline
+          style={styles.fieldMulti}
+        />
+      </View>
+
+      <View style={styles.careBlock}>
+        <Field
+          label="Avoid / dislikes"
+          hint="No-gos, irritations, moves that don't land well."
+          value={care.avoid}
+          onChangeText={(v) => setField('avoid', v)}
+          onBlur={() => saveField('avoid')}
+          placeholder="Overhead presses, being called out loudly…"
+          multiline
+          style={styles.fieldMulti}
+        />
+      </View>
+
+      <View style={styles.careBlock}>
+        <Field
+          label="Needs"
+          hint="Mods, props, pacing, injuries, access — what they need from you."
+          value={care.needs}
+          onChangeText={(v) => setField('needs', v)}
+          onBlur={() => saveField('needs')}
+          placeholder="Left shoulder — offer light spring…"
+          multiline
+          style={styles.fieldMulti}
+        />
+      </View>
+
+      <View style={styles.careBlock}>
+        <Field
+          label="Exercises"
+          hint="Go-to moves or variations that work well for them."
+          value={care.exercises}
+          onChangeText={(v) => setField('exercises', v)}
+          onBlur={() => saveField('exercises')}
+          placeholder="Feet in straps · mermaid · seated arm work…"
+          multiline
+          style={styles.fieldMulti}
+        />
+      </View>
+
+      <View style={styles.careBlock}>
+        <Field
+          label="Weights & loads"
+          hint="Springs, dumbbells, bodyweight, progressions — whatever you track."
+          value={care.weights}
+          onChangeText={(v) => setField('weights', v)}
+          onBlur={() => saveField('weights')}
+          placeholder="Yellow springs on feet · 8 lb arms · BW 128"
+          multiline
+          style={styles.fieldMulti}
+        />
+      </View>
+
+      <View style={styles.careBlock}>
+        <Text variant="eyebrow" color="textSecondary" style={{ marginBottom: 6 }}>
+          Other notes
         </Text>
         <TextInput
-          value={notes}
-          onChangeText={setNotes}
-          onBlur={() => {
-            if (notes.trim() !== (client.preferences ?? '').trim()) store.updateClient(client.id, { preferences: notes.trim() });
-          }}
-          placeholder="Goals, injury, music taste, anything to remember"
+          value={care.preferences}
+          onChangeText={(v) => setField('preferences', v)}
+          onBlur={() => saveField('preferences')}
+          placeholder="Goals, life context — anything else to remember"
           placeholderTextColor={Colors.textMuted}
           multiline
           style={styles.notes}
         />
-        <View style={styles.row}>
-          <Icon name="lock-closed-outline" size={14} color="textMuted" />
-          <Text variant="small" color="textSecondary" style={{ flex: 1 }}>
-            Only you can see these notes. {client.name.split(' ')[0]} can&apos;t. They save when you tap away.
-          </Text>
-        </View>
-      </Screen>
+      </View>
+
+      <View style={[styles.row, { marginBottom: Spacing.xxl }]}>
+        <Icon name="lock-closed-outline" size={14} color="textMuted" />
+        <Text variant="small" color="textSecondary" style={{ flex: 1 }}>
+          Only you can see member care. {first} can&apos;t, and neither can other instructors.
+        </Text>
+      </View>
     </>
   );
 }
@@ -144,16 +280,20 @@ const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 4 },
   stats: { flexDirection: 'row', gap: Spacing.md, marginBottom: Spacing.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
+  sectionLabel: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
+  careBlock: { marginBottom: Spacing.xl },
+  fieldMulti: { minHeight: 88, textAlignVertical: 'top', paddingTop: Spacing.md },
   notes: {
-    minHeight: 110,
+    minHeight: 96,
     backgroundColor: Colors.surface,
     borderRadius: Radius.md,
     padding: Spacing.lg,
     fontSize: 15,
+    fontFamily: FontFamily.sans,
     color: Colors.text,
     textAlignVertical: 'top',
-    marginBottom: Spacing.sm,
   },
+  prepInput: { backgroundColor: Colors.background, minHeight: 88 },
 });
 
 /** This client's answers to my events, and one-tap invites to upcoming ones they're not on yet. */

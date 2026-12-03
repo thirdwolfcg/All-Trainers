@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import type { ComponentProps, ReactNode } from 'react';
+import { useState, type ComponentProps, type ReactNode } from 'react';
 import {
   Image,
   Pressable,
@@ -278,13 +278,34 @@ export function Divider() {
 
 /* ---------- Text field ---------- */
 
-export function Field({ label, hint, error, ...input }: TextInputProps & { label: string; hint?: string; error?: string }) {
+export function Field({ label, hint, error, secureTextEntry, ...input }: TextInputProps & { label: string; hint?: string; error?: string }) {
+  const [revealed, setRevealed] = useState(false);
+  const isPassword = secureTextEntry != null;
+  const hidden = isPassword && !!secureTextEntry && !revealed;
+
   return (
     <View style={{ gap: 6 }}>
       <Text variant="eyebrow" color="textSecondary">
         {label}
       </Text>
-      <TextInput placeholderTextColor={Colors.textMuted} {...input} style={[styles.input, error ? { borderColor: Colors.blushDeep } : null, input.style]} />
+      <View style={[styles.inputWrap, error ? { borderColor: Colors.blushDeep } : null]}>
+        <TextInput
+          placeholderTextColor={Colors.textMuted}
+          {...input}
+          secureTextEntry={hidden}
+          style={[styles.input, isPassword && styles.inputWithToggle, input.style]}
+        />
+        {isPassword ? (
+          <Pressable
+            onPress={() => setRevealed((v) => !v)}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={revealed ? 'Hide password' : 'Show password'}
+            style={styles.inputToggle}>
+            <Icon name={revealed ? 'eye-off-outline' : 'eye-outline'} size={20} color="textSecondary" />
+          </Pressable>
+        ) : null}
+      </View>
       {error ? (
         <Text variant="small" color="blushDeep">
           {error}
@@ -340,15 +361,28 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: Spacing.xs,
   },
-  input: {
+  inputWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
     backgroundColor: Colors.background,
     borderRadius: Radius.sm,
     borderWidth: 1,
     borderColor: Colors.borderStrong,
+    minHeight: 48,
+  },
+  input: {
+    flex: 1,
     paddingHorizontal: Spacing.lg,
     minHeight: 48,
     fontSize: 15,
     fontFamily: FontFamily.sans,
     color: Colors.text,
+  },
+  inputWithToggle: { paddingRight: Spacing.sm },
+  inputToggle: {
+    paddingHorizontal: Spacing.md,
+    minHeight: 48,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 });

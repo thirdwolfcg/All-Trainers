@@ -1,24 +1,27 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { BirthdayCard } from '@/components/birthday-card';
 import { MyClassesPanel } from '@/components/my-classes';
 import { Screen } from '@/components/screen';
+import { Tip } from '@/components/tip';
 import { Avatar, Button, Row, Chip, EmptyState, Icon, SectionHeader, Text } from '@/components/ui';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { daysUntilBirthday, sinceLabel } from '@/lib/dates';
-import { useStore } from '@/lib/store';
+import { carePreview, hasMemberCare, hasPrep, matchesMemberQuery } from '@/lib/member-care';
 import { clientName } from '@/lib/names';
-import { Tip } from '@/components/tip';
+import { useStore } from '@/lib/store';
 
 /** Gap above the tab bar inside the tab content area. */
 const FAB_GAP = Spacing.md;
 
+type Filter = 'all' | 'prep' | 'care' | 'regulars';
+
 export default function ActivityScreen() {
   const { role } = useStore();
   return role === 'instructor' ? (
-    <ClientList />
+    <MemberList />
   ) : (
     <Screen eyebrow="Your receipts" title="My classes" subtitle="Every class counts. Literally, we count them.">
       <MyClassesPanel />
@@ -26,79 +29,134 @@ export default function ActivityScreen() {
   );
 }
 
-/* ---------- Instructor: client list ---------- */
+/* ---------- Instructor: member roster ---------- */
 
-function ClientList() {
+function MemberList() {
   const store = useStore();
   const [query, setQuery] = useState('');
-  const hasClients = store.clients.length > 0;
+  const [filter, setFilter] = useState<Filter>('all');
+  const hasMembers = store.clients.length > 0;
 
-  const rows = store.clients
-    .map((c) => {
-      const visits = store.attendance.filter((a) => a.clientId === c.id && a.instructorId === store.meId);
-      const last = visits
-        .map((v) => v.date)
-        .sort()
-        .at(-1);
-      return { client: c, count: visits.length, last };
-    })
-    .filter((r) => r.client.name.toLowerCase().includes(query.trim().toLowerCase()))
-    .sort((a, b) => b.count - a.count);
+  const rows = useMemo(() => {
+    return store.clients
+      .map((c) => {
+        const visits = store.attendance.filter((a) => a.clientId === c.id && a.instructorId === store.meId);
+        const last = visits
+          .map((v) => v.date)
+          .sort()
+          .at(-1);
+        return { client: c, count: visits.length, last };
+      })
+      .filter(({ client, count }) => {
+        if (!matchesMemberQuery(client, query)) return false;
+        if (filter === 'prep') return hasPrep(client);
+        if (filter === 'care') return hasMemberCare(client);
+        if (filter === 'regulars') return count >= 3;
+        return true;
+      })
+      .sort((a, b) => {
+        // Prep-ready members float up when browsing Everyone.
+        if (filter === 'all') {
+          const ap = hasPrep(a.client) ? 1 : 0;
+          const bp = hasPrep(b.client) ? 1 : 0;
+          if (ap !== bp) return bp - ap;
+        }
+        return b.count - a.count;
+      });
+  }, [store.clients, store.attendance, store.meId, query, filter]);
+
+  const prepCount = store.clients.filter(hasPrep).length;
+  const careCount = store.clients.filter(hasMemberCare).length;
+  const regularCount = store.clients.filter((c) => store.attendance.filter((a) => a.clientId === c.id && a.instructorId === store.meId).length >= 3).length;
 
   return (
     <View style={{ flex: 1 }}>
       <Screen
         eyebrow="Your people"
-        title="Clients"
-        subtitle={`${store.clients.length} ${store.clients.length === 1 ? 'person follows' : 'people follow'} you. Everyone who follows you lands here automatically.`}>
+        title="Members"
+        subtitle={`${store.clients.length} ${store.clients.length === 1 ? 'person follows' : 'people follow'} you. Track likes, weights, and prep notes so every class feels personal.`}>
         <Tip
           id="tip-followers"
-          text="Everyone who follows you. Tap a name for their birthday, class history, events and your private notes. Make an event and invite them right here."
+          text="Everyone who follows you. Tap a name to log what they love, working weights, and prep for their next class. Only you can see it."
           pointer="none"
         />
         <BirthdayCard />
-        {hasClients ? (
+        {hasMembers ? (
           <>
-            <SectionHeader title="Everyone" />
+            <View style={styles.filters}>
+              <Chip label="Everyone" selected={filter === 'all'} onPress={() => setFilter('all')} />
+              <Chip label={`Prep${prepCount ? ` · ${prepCount}` : ''}`} icon="sparkles-outline" selected={filter === 'prep'} onPress={() => setFilter('prep')} tone="plum" />
+              <Chip label={`Notes${careCount ? ` · ${careCount}` : ''}`} selected={filter === 'care'} onPress={() => setFilter('care')} />
+              <Chip label={`Regulars${regularCount ? ` · ${regularCount}` : ''}`} selected={filter === 'regulars'} onPress={() => setFilter('regulars')} />
+            </View>
+            <SectionHeader title={filter === 'all' ? 'Everyone' : filter === 'prep' ? 'Ready to prep' : filter === 'care' ? 'With notes' : 'Regulars'} count={rows.length} />
             <View style={styles.search}>
               <Icon name="search" size={18} color="textMuted" />
-              <TextInput value={query} onChangeText={setQuery} placeholder="Search followers" placeholderTextColor={Colors.textMuted} style={styles.searchInput} />
+              <TextInput
+                value={query}
+                onChangeText={setQuery}
+                placeholder="Search name, likes, weights…"
+                placeholderTextColor={Colors.textMuted}
+                style={styles.searchInput}
+              />
             </View>
-            <View>
-              {rows.map(({ client, count, last }) => {
-                const bday = client.birthday ? daysUntilBirthday(client.birthday) : null;
-                return (
-                  <Row key={client.id} onPress={() => router.push({ pathname: '/client/[id]', params: { id: client.id } })} style={styles.clientRow}>
-                    <Avatar name={client.name} size={46} uri={store.photoOf(client.id)} />
-                    <View style={{ flex: 1, gap: 4 }}>
-                      <Text variant="heading">{clientName(client.name)}</Text>
-                      <Text variant="small" color="textSecondary">
-                        {count} {count === 1 ? 'class' : 'classes'} with you
-                        {last ? ` · last class ${sinceLabel(last)}` : ' · new follower'}
-                      </Text>
-                      <View style={styles.tagRow}>
-                        {client.isPremium ? <Chip label="Premium" icon="diamond-outline" tone="blush" /> : null}
-                        {bday !== null && bday <= 7 ? <Chip label={bday === 0 ? 'Birthday today' : `Bday in ${bday}d`} icon="gift-outline" tone="warn" /> : null}
+            {rows.length ? (
+              <View>
+                {rows.map(({ client, count, last }) => {
+                  const bday = client.birthday ? daysUntilBirthday(client.birthday) : null;
+                  const preview = carePreview(client);
+                  return (
+                    <Row key={client.id} onPress={() => router.push({ pathname: '/client/[id]', params: { id: client.id } })} style={styles.clientRow}>
+                      <Avatar name={client.name} size={46} uri={store.photoOf(client.id)} />
+                      <View style={{ flex: 1, gap: 4 }}>
+                        <Text variant="heading">{clientName(client.name)}</Text>
+                        <Text variant="small" color="textSecondary">
+                          {count} {count === 1 ? 'class' : 'classes'} with you
+                          {last ? ` · last class ${sinceLabel(last)}` : ' · new follower'}
+                        </Text>
+                        {preview ? (
+                          <Text variant="small" color="primaryDeep" numberOfLines={1}>
+                            {hasPrep(client) ? `Prep · ${preview}` : preview}
+                          </Text>
+                        ) : null}
+                        <View style={styles.tagRow}>
+                          {client.isPremium ? <Chip label="Premium" icon="diamond-outline" tone="blush" /> : null}
+                          {bday !== null && bday <= 7 ? <Chip label={bday === 0 ? 'Birthday today' : `Bday in ${bday}d`} icon="gift-outline" tone="warn" /> : null}
+                          {hasPrep(client) ? <Chip label="Prep ready" icon="sparkles-outline" tone="plum" /> : null}
+                          {!hasPrep(client) && client.needs?.trim() ? <Chip label="Needs" tone="warn" /> : null}
+                          {!hasPrep(client) && client.likes?.trim() ? <Chip label="Likes" tone="mint" /> : null}
+                          {!hasPrep(client) && client.weights?.trim() ? <Chip label="Weights" /> : null}
+                        </View>
                       </View>
-                    </View>
-                    <Icon name="chevron-forward" size={18} color="textMuted" />
-                  </Row>
-                );
-              })}
-            </View>
+                      <Icon name="chevron-forward" size={18} color="textMuted" />
+                    </Row>
+                  );
+                })}
+              </View>
+            ) : (
+              <EmptyState
+                icon="search-outline"
+                title={filter === 'prep' ? 'Nobody to prep yet' : 'No matches'}
+                body={
+                  filter === 'prep'
+                    ? 'Open a member and add a prep note for their next class.'
+                    : 'Try another search or filter.'
+                }
+              />
+            )}
           </>
         ) : (
           <View style={{ gap: Spacing.lg }}>
             <EmptyState
               icon="people-outline"
               title="Nobody follows you yet"
-              body="Share your QR after class. One scan and they land here."
+              body="Share your QR after class. One scan and they land here for you to manage."
             />
             <Button icon="qr-code-outline" label="Invite people" onPress={() => router.push('/qr')} />
           </View>
         )}
       </Screen>
-      {hasClients ? (
+      {hasMembers ? (
         <View pointerEvents="box-none" style={[styles.fabAnchor, { bottom: FAB_GAP, right: Spacing.xl }]}>
           <Pressable
             onPress={() => router.push('/qr')}
@@ -114,13 +172,7 @@ function ClientList() {
 }
 
 const styles = StyleSheet.create({
-  stats: { flexDirection: 'row', gap: Spacing.md, marginBottom: Spacing.md },
-  stat: { flex: 1, gap: 2 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
-  bars: { gap: Spacing.lg, marginBottom: Spacing.xxl },
-  barLabel: { flexDirection: 'row', alignItems: 'flex-end', gap: Spacing.md },
-  track: { height: 8, borderRadius: 4, backgroundColor: Colors.surfaceStrong, overflow: 'hidden' },
-  fill: { height: '100%', borderRadius: 4, backgroundColor: Colors.primary },
+  filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: Spacing.lg },
   search: {
     flexDirection: 'row',
     alignItems: 'center',

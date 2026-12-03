@@ -127,7 +127,7 @@ function Navigator() {
         <Stack.Screen name="instructor/[id]" options={{ title: '' }} />
         <Stack.Screen name="class/[id]" options={{ title: '' }} />
         <Stack.Screen name="chat/[id]" options={{ title: 'Messages' }} />
-        <Stack.Screen name="client/[id]" options={{ title: 'Client' }} />
+        <Stack.Screen name="client/[id]" options={{ title: 'Member' }} />
         <Stack.Screen name="schedule/new" options={{ title: 'Add a class', presentation: 'modal' }} />
         <Stack.Screen name="post/new" options={{ title: 'New post', presentation: 'modal' }} />
         <Stack.Screen name="profile/edit" options={{ title: 'Edit profile', presentation: 'modal' }} />

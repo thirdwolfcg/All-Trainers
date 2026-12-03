@@ -271,9 +271,31 @@ from (values
 -- ---------------------------------------------------------------------------
 -- Instructor notes (private to the instructor)
 -- ---------------------------------------------------------------------------
-insert into public.client_notes (instructor_id, client_id, preferences, notes) values
-  ('11111111-0000-4000-8000-000000000001', '22222222-0000-4000-8000-000000000001', 'Front row, right side. Loves the jumpboard.', 'Asked about privates for next month.'),
-  ('11111111-0000-4000-8000-000000000001', '22222222-0000-4000-8000-000000000003', 'Training for a half marathon.', null);
+insert into public.client_notes (instructor_id, client_id, preferences, notes, likes, avoid, needs, exercises, weights, prep_notes) values
+  (
+    '11111111-0000-4000-8000-000000000001',
+    '22222222-0000-4000-8000-000000000001',
+    'Front row, right side. Loves the jumpboard.',
+    'Asked about privates for next month.',
+    'Front row, right side. Jumpboard days.',
+    'Being singled out loudly in a packed room.',
+    'Prefers demos over verbal-only cues.',
+    'Long stretch · elephant · kneeling arm series.',
+    'Blue + yellow for long stretch.',
+    'Save the right front reformer if you can.'
+  ),
+  (
+    '11111111-0000-4000-8000-000000000001',
+    '22222222-0000-4000-8000-000000000003',
+    'Training for a half marathon.',
+    null,
+    'Endurance sets, playlist without lyrics.',
+    'Max-effort jumps on long-run weeks.',
+    'Keep intensity moderate; prioritize hips and calves.',
+    'Footwork · calf raises · hip openers.',
+    'Keep loads light on long-run weeks.',
+    'Half marathon coming up — prioritize mobility.'
+  );
 
 -- ---------------------------------------------------------------------------
 -- Premium (normally written by payment webhooks only)

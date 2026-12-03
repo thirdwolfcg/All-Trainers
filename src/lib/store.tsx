@@ -623,7 +623,22 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       classes: visibleClasses,
       updateClient(id, patch) {
         setClients((prev) => prev.map((c) => (c.id === id ? { ...c, ...patch } : c)));
-        if (patch.preferences !== undefined) save(() => db.saveNotes(meId, id, patch.preferences ?? ''), 'your notes');
+        const careKeys = ['preferences', 'likes', 'avoid', 'needs', 'exercises', 'weights', 'prepNotes'] as const;
+        if (careKeys.some((k) => patch[k] !== undefined)) {
+          save(
+            () =>
+              db.saveMemberCare(meId, id, {
+                preferences: patch.preferences,
+                likes: patch.likes,
+                avoid: patch.avoid,
+                needs: patch.needs,
+                exercises: patch.exercises,
+                weights: patch.weights,
+                prepNotes: patch.prepNotes,
+              }),
+            'member notes',
+          );
+        }
       },
 
       updateInstructor(id, patch) {
