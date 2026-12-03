@@ -41,7 +41,7 @@ export function CoverPicker({
       return;
     }
     setBusy(true);
-    const up = await uploadCover(store.meId, asset.uri, asset.mimeType);
+    const up = await uploadCover(store.meId, asset.uri);
     setBusy(false);
     if (up.error || !up.path) {
       setError(`The photo didn't upload. ${up.error ?? ''}`.trim());

@@ -595,32 +595,9 @@ export async function uploadAvatar(me: string, uri: string): Promise<{ path?: st
   return uploadImage(AVATARS_BUCKET, me, uri, 3 * 1024 * 1024);
 }
 
-/**
- * Upload a cover image to covers/<me>/<random>.<ext> and return its storage path.
- * React Native's Blob has no arrayBuffer() (browsers do), so phones read the file with FileReader.
- */
-export async function uploadCover(me: string, uri: string, mimeHint?: string | null): Promise<{ path?: string; error?: string }> {
-  try {
-    const blob = await (await fetch(uri)).blob();
-    const type = mimeHint || blob.type || 'image/jpeg';
-    if (!type.startsWith('image/')) return { error: 'That file isn’t a photo.' };
-    const body: ArrayBuffer =
-      typeof (blob as Blob & { arrayBuffer?: unknown }).arrayBuffer === 'function'
-        ? await blob.arrayBuffer()
-        : await new Promise<ArrayBuffer>((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(reader.result as ArrayBuffer);
-            reader.onerror = () => reject(new Error('Couldn’t read that photo.'));
-            reader.readAsArrayBuffer(blob);
-          });
-    if (body.byteLength > 5 * 1024 * 1024) return { error: 'That photo is over 5 MB. Try a smaller one.' };
-    const ext = type.split('/')[1]?.replace('jpeg', 'jpg') || 'jpg';
-    const path = `${me}/${uuid()}.${ext}`;
-    const { error } = await supabase.storage.from(COVERS_BUCKET).upload(path, body, { contentType: type, upsert: false });
-    return error ? { error: error.message } : { path };
-  } catch (e) {
-    return { error: e instanceof Error ? e.message : 'Upload failed.' };
-  }
+/** Uploads a cover image to covers/<me>/<random>.<ext> and returns the storage path. */
+export async function uploadCover(me: string, uri: string): Promise<{ path?: string; error?: string }> {
+  return uploadImage(COVERS_BUCKET, me, uri, 5 * 1024 * 1024);
 }
 
 /* ---------- writes ---------- */
