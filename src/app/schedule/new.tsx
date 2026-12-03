@@ -10,6 +10,7 @@ import { Button, Card, Chip, Field, Text } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { describeClass } from '@/lib/ai';
 import { useAuth } from '@/lib/auth';
+import { parseYmd, setCalendarSelectedDay, ymd } from '@/lib/calendar-selection';
 import { addDays, dayLabel, isSameDay, startOfDay } from '@/lib/dates';
 import { useStore } from '@/lib/store';
 import { useToast } from '@/lib/toast';
@@ -38,14 +39,18 @@ export default function NewClass() {
   const store = useStore();
   const toast = useToast();
   const me = store.instructor(store.meId);
-  const { edit } = useLocalSearchParams<{ edit?: string }>();
+  const { edit, date: dateParam } = useLocalSearchParams<{ edit?: string; date?: string }>();
   const editing = edit ? store.classes.find((c) => c.id === edit && c.instructorId === store.meId) : undefined;
   const [title, setTitle] = useState(editing?.title ?? '');
   const [description, setDescription] = useState(editing?.description ?? '');
   const [style, setStyle] = useState<Style>(editing?.style ?? me?.styles[0] ?? 'pilates');
   const [studioId, setStudioId] = useState(editing?.studioId ?? store.studios[0]?.id ?? '');
-  const [date, setDate] = useState(() => (editing ? startOfDay(new Date(editing.startsAt)) : addDays(startOfDay(new Date()), 1)));
+  const [date, setDate] = useState(() => {
+    if (editing) return startOfDay(new Date(editing.startsAt));
+    return parseYmd(dateParam) ?? addDays(startOfDay(new Date()), 1);
+  });
   const [picking, setPicking] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [addingStyle, setAddingStyle] = useState(false);
   const [newStyle, setNewStyle] = useState('');
   // New instructors have no studios yet, so start with the add-a-studio form open.
@@ -144,7 +149,8 @@ export default function NewClass() {
   const laterInSeries = editing?.seriesId ? store.classes.filter((c) => c.seriesId === editing.seriesId && c.startsAt >= editing.startsAt).length : 0;
 
   const saveEdit = () => {
-    if (!editing) return;
+    if (!editing || saving || !canPost) return;
+    setSaving(true);
     const [h, m] = time.split(':').map(Number);
     const startsAt = new Date(date);
     startsAt.setHours(h, m, 0, 0);
@@ -165,10 +171,13 @@ export default function NewClass() {
         ? `${title.trim()} is updated. We told ${told} ${told === 1 ? 'person' : 'people'} about the new ${startsAt.toISOString() !== editing.startsAt ? 'time' : 'studio'}.`
         : `${title.trim()} is updated.`,
     );
+    setCalendarSelectedDay(startsAt);
     router.back();
   };
 
   const save = () => {
+    if (saving || !canPost) return;
+    setSaving(true);
     const base = {
       instructorId: store.meId,
       studioId,
@@ -180,7 +189,6 @@ export default function NewClass() {
       recipePostId,
     };
     const dates = occurrences();
-    const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     store.addClasses(
       dates.map((d) => ({ ...base, startsAt: d.toISOString() })),
       repeat === 'once' || !dates.length
@@ -198,6 +206,7 @@ export default function NewClass() {
         ? `${title.trim()} is on your schedule. Your followers can see it now.`
         : `${dates.length} ${title.trim()} classes are on your schedule. Your followers can see them now.`,
     );
+    if (dates[0]) setCalendarSelectedDay(dates[0]);
     router.back();
   };
 
@@ -445,7 +454,7 @@ export default function NewClass() {
 
       {editing ? (
         <>
-          <Button label="Save changes" icon="checkmark" disabled={!canPost} onPress={saveEdit} style={{ marginTop: Spacing.xxl }} />
+          <Button label={saving ? 'Saving…' : 'Save changes'} icon="checkmark" disabled={!canPost || saving} onPress={saveEdit} style={{ marginTop: Spacing.xxl }} />
           <View style={{ marginTop: Spacing.xl, gap: Spacing.sm }}>
             <Button kind="ghost" icon="trash-outline" label="Delete this class" onPress={() => setConfirmDelete('one')} />
             {laterInSeries > 1 ? (
@@ -479,9 +488,9 @@ export default function NewClass() {
         </>
       ) : (
         <Button
-          label={count > 1 ? `Post ${count} classes` : 'Post it'}
+          label={saving ? 'Saving…' : count > 1 ? `Post ${count} classes` : 'Post it'}
           icon="checkmark"
-          disabled={!canPost}
+          disabled={!canPost || saving}
           onPress={save}
           style={{ marginTop: Spacing.xxl }}
         />

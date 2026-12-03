@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Image, Linking, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Image, Linking, Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { addToCalendar } from '@/lib/calendar';
@@ -339,7 +340,7 @@ export function InstructorRow({ instructor }: { instructor: Instructor }) {
 
 /* ---------- Feed post ---------- */
 
-const postIcons: Record<Post['kind'], IconName> = {
+export const postIcons: Record<Post['kind'], IconName> = {
   photo: 'image-outline',
   video: 'play-circle-outline',
   recipe: 'restaurant-outline',
@@ -347,7 +348,7 @@ const postIcons: Record<Post['kind'], IconName> = {
   note: 'chatbubble-ellipses-outline',
 };
 
-const postKindLabel: Record<Post['kind'], string> = {
+export const postKindLabel: Record<Post['kind'], string> = {
   photo: 'Photo',
   video: 'Video',
   recipe: 'Recipe',
@@ -355,13 +356,145 @@ const postKindLabel: Record<Post['kind'], string> = {
   note: 'Update',
 };
 
-export function PostCard({ post, showAuthor = false }: { post: Post; showAuthor?: boolean }) {
+/** Owner ⋯ menu: delete (with undo toast). Edit is not available in the app yet. */
+function PostOwnerMenu({ post }: { post: Post }) {
   const store = useStore();
   const toast = useToast();
+  const insets = useSafeAreaInsets();
+  const [open, setOpen] = useState(false);
+
+  const remove = () => {
+    setOpen(false);
+    const removed = store.deletePost(post.id);
+    if (removed) toast('Post deleted.', { label: 'Undo', onPress: () => store.restorePost(removed) });
+  };
+
+  return (
+    <>
+      <Pressable
+        onPress={() => setOpen(true)}
+        hitSlop={10}
+        accessibilityRole="button"
+        accessibilityLabel={`More options for ${post.title}`}
+        style={styles.postMenuTrigger}>
+        <Icon name="ellipsis-horizontal" size={18} color="textSecondary" />
+      </Pressable>
+      <Modal visible={open} transparent animationType="slide" onRequestClose={() => setOpen(false)}>
+        <Pressable style={styles.postMenuBackdrop} onPress={() => setOpen(false)} accessibilityLabel="Close" />
+        <View style={[styles.postMenuSheet, { paddingBottom: Math.max(insets.bottom, Spacing.lg) + Spacing.sm }]}>
+          <Text variant="eyebrow" color="textSecondary" style={{ marginBottom: Spacing.sm }}>
+            {post.title}
+          </Text>
+          <Pressable
+            onPress={remove}
+            accessibilityRole="button"
+            accessibilityLabel={`Delete post ${post.title}`}
+            style={({ pressed }) => [styles.postMenuItem, pressed && { opacity: 0.7 }]}>
+            <Icon name="trash-outline" size={20} color="blushDeep" />
+            <Text variant="bodyStrong" color="blushDeep" style={{ flex: 1 }}>
+              Delete
+            </Text>
+          </Pressable>
+          <Button kind="outline" label="Close" onPress={() => setOpen(false)} style={{ marginTop: Spacing.md }} />
+        </View>
+      </Modal>
+    </>
+  );
+}
+
+/** Soft art backgrounds for week post cards without a photo. */
+const KIND_ART: Record<Post['kind'], string> = {
+  recipe: '#E2F2EA',
+  playlist: '#EFEAF7',
+  note: '#F4F2F7',
+  video: '#E6ECF7',
+  photo: '#F4F2F7',
+};
+
+function weekRelative(iso: string) {
+  const t = relativeTime(iso);
+  if (t === 'just now') return 'just now';
+  if (t.endsWith('m')) return `${t.slice(0, -1)} min ago`;
+  if (t.endsWith('h')) return `${t.slice(0, -1)} hr ago`;
+  if (t.endsWith('d')) {
+    const n = t.slice(0, -1);
+    return n === '1' ? '1 day ago' : `${n} days ago`;
+  }
+  return t;
+}
+
+export function PostCard({
+  post,
+  showAuthor = false,
+  variant = 'full',
+}: {
+  post: Post;
+  showAuthor?: boolean;
+  /** Compact = My Week illustrated cards; full = Feed / profiles. */
+  variant?: 'full' | 'compact';
+}) {
+  const store = useStore();
   const instructor = store.instructor(post.instructorId);
   if (!instructor) return null;
 
   const isOwner = store.role === 'instructor' && store.meId === post.instructorId;
+  const openPost = () => router.push({ pathname: '/post/[id]', params: { id: post.id } });
+  const menu =
+    isOwner ? (
+      <PostOwnerMenu post={post} />
+    ) : post.instructorId !== store.meId ? (
+      <SafetyMenu targetType="post" targetId={post.id} personId={instructor.id} personName={instructor.name} size={18} />
+    ) : null;
+
+  if (variant === 'compact') {
+    return (
+      <View style={styles.weekCard}>
+        <Pressable onPress={openPost} accessibilityRole="button" accessibilityLabel={`${post.title}, ${postKindLabel[post.kind]}`}>
+          {post.imageUrl ? (
+            <Image source={{ uri: post.imageUrl }} style={styles.weekHero} resizeMode="cover" accessibilityLabel={`Photo for ${post.title}`} />
+          ) : (
+            <View style={[styles.weekHero, styles.weekHeroFallback, { backgroundColor: KIND_ART[post.kind] }]} accessibilityLabel={`${postKindLabel[post.kind]} post`}>
+              <Icon name={postIcons[post.kind]} size={40} color="primary" />
+            </View>
+          )}
+        </Pressable>
+
+        <View style={styles.weekMeta}>
+          <View style={styles.weekMetaLeft}>
+            <Icon name={postIcons[post.kind]} size={14} color="primary" />
+            <Text variant="eyebrow" color="textSecondary">
+              {postKindLabel[post.kind]}
+            </Text>
+            <Text variant="small" color="textMuted">
+              ·
+            </Text>
+            <Text variant="small" color="textSecondary">
+              {weekRelative(post.createdAt)}
+            </Text>
+          </View>
+          {menu}
+        </View>
+
+        <Pressable onPress={openPost} style={styles.weekCopy} accessibilityRole="button">
+          <Text variant="heading" numberOfLines={2}>
+            {post.title}
+          </Text>
+          {post.body ? (
+            <Text variant="small" color="textSecondary" numberOfLines={2}>
+              {post.body}
+            </Text>
+          ) : null}
+        </Pressable>
+
+        <View style={styles.weekFooter}>
+          <View style={styles.weekDot} />
+          <Text variant="small" color="textSecondary">
+            Shared with your community
+          </Text>
+        </View>
+      </View>
+    );
+  }
 
   return (
     <Row style={{ gap: Spacing.sm }}>
@@ -379,29 +512,22 @@ export function PostCard({ post, showAuthor = false }: { post: Post; showAuthor?
           {postKindLabel[post.kind]} · {relativeTime(post.createdAt)}
         </Text>
         <View style={{ flex: 1 }} />
-        {isOwner ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`Delete post ${post.title}`}
-            hitSlop={10}
-            onPress={() => {
-              const removed = store.deletePost(post.id);
-              if (removed) toast('Post deleted.', { label: 'Undo', onPress: () => store.restorePost(removed) });
-            }}>
-            <Icon name="trash-outline" size={18} color="textSecondary" />
-          </Pressable>
-        ) : post.instructorId !== store.meId ? (
-          <SafetyMenu targetType="post" targetId={post.id} personId={instructor.id} personName={instructor.name} size={18} />
-        ) : null}
+        {menu}
       </View>
 
-      <Text variant="heading">{post.title}</Text>
+      <Pressable onPress={openPost} accessibilityRole="button" accessibilityLabel={`Open ${post.title}`}>
+        <Text variant="heading">{post.title}</Text>
+      </Pressable>
       {post.imageUrl ? (
-        <Image source={{ uri: post.imageUrl }} style={styles.postImage} resizeMode="cover" accessibilityLabel={`Photo for ${post.title}`} />
+        <Pressable onPress={openPost} accessibilityRole="button" accessibilityLabel={`Photo for ${post.title}`}>
+          <Image source={{ uri: post.imageUrl }} style={styles.postImage} resizeMode="cover" />
+        </Pressable>
       ) : null}
-      <Text variant="body" color="textSecondary">
-        {post.body}
-      </Text>
+      <Pressable onPress={openPost} accessibilityRole="button">
+        <Text variant="body" color="textSecondary" numberOfLines={4}>
+          {post.body}
+        </Text>
+      </Pressable>
       {post.linkUrl ? (
         <Button
           size="sm"
@@ -435,4 +561,83 @@ const styles = StyleSheet.create({
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, marginTop: Spacing.sm },
   instructorRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
   postImage: { width: '100%', aspectRatio: 4 / 3, borderRadius: Radius.sm, backgroundColor: Colors.surface },
+  weekCard: {
+    backgroundColor: Colors.background,
+    borderRadius: 24,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: Colors.borderStrong,
+    padding: Spacing.md,
+    marginBottom: Spacing.md,
+    gap: Spacing.md,
+    shadowColor: '#000',
+    shadowOpacity: 0.06,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 2,
+  },
+  weekHero: {
+    width: '100%',
+    aspectRatio: 16 / 10,
+    borderRadius: 16,
+    backgroundColor: Colors.surface,
+  },
+  weekHeroFallback: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  weekMeta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: Spacing.sm,
+  },
+  weekMetaLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    flexShrink: 1,
+  },
+  weekCopy: {
+    gap: 6,
+  },
+  weekFooter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    paddingTop: Spacing.md,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: Colors.border,
+  },
+  weekDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+    backgroundColor: Colors.mintDeep,
+  },
+  postMenuTrigger: {
+    width: 28,
+    height: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  postMenuBackdrop: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(28, 26, 34, 0.35)' },
+  postMenuSheet: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: Colors.background,
+    borderTopLeftRadius: Radius.lg,
+    borderTopRightRadius: Radius.lg,
+    paddingHorizontal: Spacing.lg,
+    paddingTop: Spacing.lg,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderColor: Colors.border,
+  },
+  postMenuItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.md,
+    paddingVertical: Spacing.md,
+  },
 });

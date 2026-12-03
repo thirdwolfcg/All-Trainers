@@ -33,7 +33,10 @@ export default function SignUp() {
 
   if (sent) {
     return (
-      <Screen title="Check your inbox" subtitle={`We sent a link to ${email.trim()}. Tap it to confirm, then come back and sign in.`} padTop={false}>
+      <Screen
+        back
+        title="Check your inbox"
+        subtitle={`We sent a link to ${email.trim()}. Tap it to confirm, then come back and sign in.`}>
         <Card tone="purple" style={{ flexDirection: 'row', gap: Spacing.md, alignItems: 'center', marginBottom: Spacing.xl }}>
           <Icon name="mail-unread-outline" size={22} color="primaryDeep" />
           <Text variant="body" style={{ flex: 1 }}>
@@ -46,7 +49,7 @@ export default function SignUp() {
   }
 
   return (
-    <Screen eyebrow="New here" title={greeting} subtitle="Takes a sec, and it's free. Let's get you set up." padTop={false}>
+    <Screen back eyebrow="New here" title={greeting} subtitle="Takes a sec, and it's free. Let's get you set up.">
       <View style={{ gap: Spacing.lg }}>
         <Field
           label="Email"

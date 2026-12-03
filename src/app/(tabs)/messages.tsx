@@ -1,5 +1,5 @@
-import { router } from 'expo-router';
-import { useState } from 'react';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { NewMessageSheet } from '@/components/new-message-sheet';
@@ -14,7 +14,15 @@ import { Tip } from '@/components/tip';
 export default function MessagesScreen() {
   const store = useStore();
   const isInstructor = store.role === 'instructor';
+  const { compose } = useLocalSearchParams<{ compose?: string }>();
   const [composing, setComposing] = useState(false);
+
+  // Create menu (and deep links) can open the composer with ?compose=1.
+  useEffect(() => {
+    if (compose !== '1') return;
+    setComposing(true);
+    router.setParams({ compose: undefined });
+  }, [compose]);
 
   const mine = store.conversations
     .filter((c) => (isInstructor ? c.instructorId === store.meId : c.clientId === store.meId))
@@ -37,7 +45,7 @@ export default function MessagesScreen() {
         </Pressable>
       }>
       <NewMessageSheet open={composing} onClose={() => setComposing(false)} />
-      <Tip id="tip-message" text="Tap the pencil (top right) to start a new message." pointer="none" />
+      <Tip id="tip-message" text="Tap the pencil (top right) to start a new message. Your profile is the avatar next to it." pointer="none" />
       {mine.length === 0 ? (
         <>
           <EmptyState

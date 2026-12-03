@@ -86,6 +86,11 @@ function Navigator() {
   return (
     <Stack
       screenOptions={{
+        // SDK 58 / iOS 26+: default headers are transparent (Liquid Glass) and
+        // content draws underneath. Keep opaque headers so padTop={false} screens
+        // sit below the bar instead of under the status bar / Dynamic Island.
+        headerTransparent: false,
+        headerStyle: { backgroundColor: Colors.background },
         headerShadowVisible: false,
         headerTintColor: Colors.primaryDeep,
         headerTitleStyle: { color: Colors.text, fontFamily: FontFamily.serif, fontSize: 18 },
@@ -109,8 +114,8 @@ function Navigator() {
 
       <Stack.Protected guard={!signedIn && !demo} redirectTo={profile || demo ? '/' : '/onboarding'}>
         <Stack.Screen name="welcome" options={{ headerShown: false }} />
-        <Stack.Screen name="sign-up" options={{ title: '' }} />
-        <Stack.Screen name="sign-in" options={{ title: '' }} />
+        <Stack.Screen name="sign-up" options={{ headerShown: false }} />
+        <Stack.Screen name="sign-in" options={{ headerShown: false }} />
       </Stack.Protected>
 
       <Stack.Protected guard={signedIn && !profile && !demo} redirectTo={signedIn || demo ? '/' : '/welcome'}>

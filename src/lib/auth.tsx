@@ -105,10 +105,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await loadProfile(data.session?.user.id);
       if (active) setLoading(false);
     });
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, next) => {
+    const { data: sub } = supabase.auth.onAuthStateChange((event, next) => {
       setSession(next);
       // Load outside the callback to avoid Supabase's auth lock.
-      setTimeout(() => loadProfile(next?.user.id), 0);
+      if (event === 'SIGNED_OUT' || !next) {
+        setProfile(null);
+        setBirthday(null);
+        setLoading(false);
+        return;
+      }
+      // After sign-in the session lands before the profile fetch finishes. Keep
+      // loading so the navigator doesn't flash the role-picker onboarding screen
+      // for people who already have an account.
+      if (event === 'SIGNED_IN') {
+        setProfile(null);
+        setBirthday(null);
+        setLoading(true);
+        setTimeout(async () => {
+          await loadProfile(next.user.id);
+          setLoading(false);
+        }, 0);
+        return;
+      }
+      if (event === 'USER_UPDATED') {
+        setTimeout(() => loadProfile(next.user.id), 0);
+      }
     });
     return () => {
       active = false;

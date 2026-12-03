@@ -8,6 +8,7 @@ import { STORY_COLORS } from '@/components/stories';
 import { Button, Chip, Text } from '@/components/ui';
 import { Colors, FontFamily, Radius, Spacing } from '@/constants/theme';
 import { addDays, dayLabel, timeLabel } from '@/lib/dates';
+import { useDiscardGuard } from '@/lib/discard-guard';
 import { photoUrl, uploadPostPhoto } from '@/lib/live';
 import { useStore } from '@/lib/store';
 import { useToast } from '@/lib/toast';
@@ -26,6 +27,7 @@ export default function NewStory() {
   const [classId, setClassId] = useState<string>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
+  const [shared, setShared] = useState(false);
 
   const now = new Date();
   const myClasses = store.classes
@@ -33,6 +35,8 @@ export default function NewStory() {
     .slice(0, 8);
   const colors = STORY_COLORS[background];
   const canShare = (!!photo || text.trim().length > 0) && !busy;
+  const dirty = !shared && (!!photo || text.trim().length > 0 || !!classId);
+  useDiscardGuard(dirty, 'Discard story?', 'You have an unfinished story.');
 
   const pick = async () => {
     const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [9, 16], quality: 0.8 });
@@ -55,6 +59,7 @@ export default function NewStory() {
       imageUrl = photoUrl(up.path);
     }
     store.addStory({ imageUrl, text: text.trim() || undefined, background, classId }, mediaPath);
+    setShared(true);
     toast('Your story is live for 24 hours.');
     router.back();
   };

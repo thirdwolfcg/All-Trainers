@@ -7,6 +7,7 @@ import { Screen } from '@/components/screen';
 import { TimeRange } from '@/components/time-range';
 import { Button, Chip, Field, Text } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
+import { parseYmd, setCalendarSelectedDay } from '@/lib/calendar-selection';
 import { addDays, dayLabel, isSameDay, startOfDay } from '@/lib/dates';
 import { useStore } from '@/lib/store';
 import { useToast } from '@/lib/toast';
@@ -27,7 +28,7 @@ const hhmm = (d: Date) => `${d.getHours()}:${String(d.getMinutes()).padStart(2, 
 export default function NewEvent() {
   const store = useStore();
   const toast = useToast();
-  const { edit, invite } = useLocalSearchParams<{ edit?: string; invite?: string }>();
+  const { edit, invite, date: dateParam } = useLocalSearchParams<{ edit?: string; invite?: string; date?: string }>();
   const editing = edit ? store.events.find((e) => e.id === edit && e.instructorId === store.meId) : undefined;
   const start0 = editing ? new Date(editing.startsAt) : undefined;
   const today = startOfDay(new Date());
@@ -35,7 +36,10 @@ export default function NewEvent() {
 
   const [title, setTitle] = useState(editing?.title ?? '');
   const [description, setDescription] = useState(editing?.description ?? '');
-  const [date, setDate] = useState(() => (start0 ? startOfDay(start0) : addDays(today, 7)));
+  const [date, setDate] = useState(() => {
+    if (start0) return startOfDay(start0);
+    return parseYmd(dateParam) ?? addDays(today, 7);
+  });
   const [picking, setPicking] = useState(!editing);
   const [time, setTime] = useState(start0 ? hhmm(start0) : '9:00');
   const [minutes, setMinutes] = useState(editing?.endsAt && start0 ? Math.round((new Date(editing.endsAt).getTime() - start0.getTime()) / 60000) : 90);
@@ -44,6 +48,7 @@ export default function NewEvent() {
   const [linkUrl, setLinkUrl] = useState(editing?.linkUrl ?? '');
   const [capacity, setCapacity] = useState(editing?.capacity ? String(editing.capacity) : '');
   const [tried, setTried] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   const [h, m] = time.split(':').map(Number);
   const startsAt = new Date(date);
@@ -66,7 +71,8 @@ export default function NewEvent() {
 
   const submit = () => {
     setTried(true);
-    if (!ok) return;
+    if (!ok || saving) return;
+    setSaving(true);
     const id = store.saveEvent({
       id: editing?.id,
       title: title.trim(),
@@ -79,6 +85,7 @@ export default function NewEvent() {
       capacity: cap,
       cancelled: editing?.cancelled,
     });
+    setCalendarSelectedDay(startsAt);
     if (editing) {
       const moved =
         startsAt.toISOString() !== editing.startsAt ||
@@ -193,8 +200,9 @@ export default function NewEvent() {
       </View>
 
       <Button
-        label={editing ? 'Save changes' : 'Next: invite people'}
+        label={saving ? 'Saving…' : editing ? 'Save changes' : 'Next: invite people'}
         icon={editing ? 'checkmark' : 'arrow-forward'}
+        disabled={saving}
         onPress={submit}
         style={{ marginTop: Spacing.xxl }}
       />

@@ -88,7 +88,7 @@ export function EventRow({ event }: { event: ZomiEvent }) {
 }
 
 /** Instructor Home: upcoming events and a button to make one. */
-export function MyEvents({ hideEmpty }: { hideEmpty?: boolean }) {
+export function MyEvents({ hideEmpty, hideCreate }: { hideEmpty?: boolean; /** When create lives in the dashboard FAB. */ hideCreate?: boolean }) {
   const store = useStore();
   const [showPast, setShowPast] = useState(false);
   const mine = store.events.filter((e) => e.instructorId === store.meId);
@@ -97,7 +97,11 @@ export function MyEvents({ hideEmpty }: { hideEmpty?: boolean }) {
   if (hideEmpty && !upcoming.length) return null;
   return (
     <View style={{ marginBottom: Spacing.xl }}>
-      <SectionHeader title="Your events" action="New event" onAction={() => router.push('/event/new')} />
+      <SectionHeader
+        title="Your events"
+        action={hideCreate ? undefined : 'New event'}
+        onAction={hideCreate ? undefined : () => router.push('/event/new')}
+      />
       {upcoming.length ? (
         upcoming.map((e) => <EventRow key={e.id} event={e} />)
       ) : (
@@ -106,13 +110,15 @@ export function MyEvents({ hideEmpty }: { hideEmpty?: boolean }) {
           <Text variant="small" color="textSecondary">
             A run club, a pop up, brunch after Saturday&apos;s class. Invite clients and see who&apos;s coming.
           </Text>
-          <Button
-            size="sm"
-            icon="add"
-            label="Create an event"
-            onPress={() => router.push('/event/new')}
-            style={{ alignSelf: 'flex-start', marginTop: Spacing.xs }}
-          />
+          {hideCreate ? null : (
+            <Button
+              size="sm"
+              icon="add"
+              label="Create an event"
+              onPress={() => router.push('/event/new')}
+              style={{ alignSelf: 'flex-start', marginTop: Spacing.xs }}
+            />
+          )}
         </Card>
       )}
       {past.length ? (

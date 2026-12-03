@@ -121,19 +121,21 @@ export function describe(n: AppNotification, store: Store): Described | null {
 }
 
 /** Bell with an unread count, for the Home header. */
-export function NotificationBell({ small }: { small?: boolean }) {
+export function NotificationBell({ small, bare }: { small?: boolean; /** Icon-only, no border — for dense header action rows. */ bare?: boolean }) {
   const store = useStore();
   const n = store.unreadCount;
+  const size = bare ? 20 : small ? 18 : 22;
   return (
     <Pressable
       onPress={() => router.push('/notifications')}
-      style={[styles.bell, small && styles.small]}
+      style={[styles.bell, small && styles.small, bare && styles.bare]}
       accessibilityRole="button"
-      accessibilityLabel={n ? `Updates, ${n} new` : 'Updates'}>
-      <Icon name={n ? 'notifications' : 'notifications-outline'} size={small ? 18 : 22} color="primary" />
+      accessibilityLabel={n ? `Updates, ${n} new` : 'Updates'}
+      hitSlop={bare ? 10 : 8}>
+      <Icon name={n ? 'notifications' : 'notifications-outline'} size={size} color="primary" />
       {n ? (
-        <View style={styles.badge}>
-          <Text variant="smallStrong" style={{ color: '#fff', fontSize: 11, lineHeight: 14 }}>
+        <View style={[styles.badge, bare && styles.bareBadge]}>
+          <Text variant="smallStrong" style={{ color: '#fff', fontSize: bare ? 10 : 11, lineHeight: bare ? 12 : 14 }}>
             {n > 9 ? '9+' : n}
           </Text>
         </View>
@@ -237,6 +239,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   small: { width: 34, height: 34, borderRadius: 17 },
+  bare: { width: 32, height: 32, borderWidth: 0, borderRadius: 0, backgroundColor: 'transparent' },
+  bareBadge: { top: -2, right: -2, minWidth: 14, height: 14, paddingHorizontal: 3 },
   badge: {
     position: 'absolute',
     top: -2,

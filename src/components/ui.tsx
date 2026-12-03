@@ -217,12 +217,30 @@ export function Chip({
 
 /* ---------- Section header ---------- */
 
-export function SectionHeader({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
+export function SectionHeader({
+  title,
+  action,
+  onAction,
+  count,
+}: {
+  title: string;
+  action?: string;
+  onAction?: () => void;
+  /** Optional small count next to the title. */
+  count?: number;
+}) {
   return (
     <View style={styles.sectionHeader}>
-      <Text variant="eyebrow" color="textSecondary">
-        {title}
-      </Text>
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: Spacing.sm, flexShrink: 1 }}>
+        <Text variant="eyebrow" color="textSecondary">
+          {title}
+        </Text>
+        {typeof count === 'number' ? (
+          <Text variant="caption" color="textSecondary">
+            {count}
+          </Text>
+        ) : null}
+      </View>
       {action ? (
         <Pressable onPress={onAction} hitSlop={8}>
           <Text variant="eyebrow" color="primary">

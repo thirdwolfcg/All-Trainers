@@ -60,12 +60,26 @@
           "cameraPermission": false,
           "microphonePermission": false
         }
-      ]
+      ],
+      "expo-image",
+      "expo-status-bar",
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
     },
-    "description": "Follow your favorite fitness instructors across every studio and never miss a class."
+    "description": "Follow your favorite fitness instructors across every studio and never miss a class.",
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "689b501b-d425-49a5-a951-cf6baa2ce38e"
+      }
+    },
+    "owner": "third-wolf"
   }
 }

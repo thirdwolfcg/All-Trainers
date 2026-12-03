@@ -23,7 +23,7 @@ export default function SignIn() {
   };
 
   return (
-    <Screen eyebrow="Sign in" title="You're back" subtitle="Your people missed you." padTop={false}>
+    <Screen back eyebrow="Sign in" title="You're back" subtitle="Your people missed you.">
       <View style={{ gap: Spacing.lg }}>
         <Field
           label="Email"

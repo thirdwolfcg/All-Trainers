@@ -2,6 +2,7 @@ import { TabList, TabSlot, TabTrigger, Tabs, type TabListProps, type TabTriggerS
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { CreateTabButton } from '@/components/create-fab';
 import { Icon, Text, type IconName } from '@/components/ui';
 import { Colors, MaxContentWidth, Spacing } from '@/constants/theme';
 import { useStore } from '@/lib/store';
@@ -14,7 +15,11 @@ function TabButton({ label, icon, activeIcon, isFocused, ref: _ref, ...props }: 
     <Pressable {...props} accessibilityRole="tab" accessibilityState={{ selected: isFocused }} style={styles.tabButton}>
       <View style={[styles.rule, isFocused && styles.ruleActive]} />
       <Icon name={isFocused ? activeIcon : icon} size={20} color={isFocused ? 'primary' : 'textSecondary'} />
-      <Text variant="eyebrow" color={isFocused ? 'text' : 'textSecondary'} style={{ fontSize: 10, letterSpacing: 1 }}>
+      <Text
+        variant="eyebrow"
+        color={isFocused ? 'primary' : 'textSecondary'}
+        style={{ fontSize: 10, letterSpacing: 1 }}
+        numberOfLines={1}>
         {label}
       </Text>
     </Pressable>
@@ -39,11 +44,18 @@ export default function TabLayout() {
       <TabSlot style={{ flex: 1 }} />
       <TabList asChild>
         <TabBar bottomInset={insets.bottom}>
+          {/* Instructor: My Week · Feed · Create · Clients · Messages. Create is an action, not a tab. */}
           <TabTrigger name="index" href="/" asChild>
-            <TabButton label={isInstructor ? 'My week' : 'Home'} icon="home-outline" activeIcon="home" />
+            <TabButton label={isInstructor ? 'My Week' : 'Home'} icon="home-outline" activeIcon="home" />
           </TabTrigger>
-          {/* No Feed tab: clients see their feed on Home, instructors reach My feed from My Week. */}
-          <TabTrigger name="feed" href="/feed" style={{ display: 'none' }} />
+          {isInstructor ? (
+            <TabTrigger name="feed" href="/feed" asChild>
+              <TabButton label="Feed" icon="newspaper-outline" activeIcon="newspaper" />
+            </TabTrigger>
+          ) : (
+            <TabTrigger name="feed" href="/feed" style={{ display: 'none' }} />
+          )}
+          {isInstructor ? <CreateTabButton /> : null}
           {isInstructor ? (
             <TabTrigger name="activity" href="/activity" asChild>
               <TabButton label="Clients" icon="people-outline" activeIcon="people" />
@@ -60,9 +72,8 @@ export default function TabLayout() {
           </TabTrigger>
           {/* QR page lives in the tabs so the bottom bar stays visible. No tab button of its own. */}
           <TabTrigger name="qr" href="/qr" style={{ display: 'none' }} />
-          <TabTrigger name="me" href="/me" asChild>
-            <TabButton label="Me" icon="person-circle-outline" activeIcon="person-circle" />
-          </TabTrigger>
+          {/* Me is the top-right avatar on screens; keep the route for deep links. */}
+          <TabTrigger name="me" href="/me" style={{ display: 'none' }} />
         </TabBar>
       </TabList>
     </Tabs>
@@ -74,15 +85,28 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.background,
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: Colors.border,
+    overflow: 'visible',
+    zIndex: 10,
   },
   barInner: {
     flexDirection: 'row',
     width: '100%',
     maxWidth: MaxContentWidth,
     alignSelf: 'center',
-    justifyContent: 'space-around',
+    justifyContent: 'center',
+    alignItems: 'flex-end',
+    gap: Spacing.xs,
+    overflow: 'visible',
+    paddingHorizontal: Spacing.sm,
   },
-  tabButton: { alignItems: 'center', gap: 3, flex: 1, paddingBottom: 4 },
-  rule: { height: 2, width: 36, backgroundColor: 'transparent', marginBottom: 6 },
+  tabButton: {
+    flex: 1,
+    alignItems: 'center',
+    gap: 3,
+    paddingBottom: 4,
+    paddingHorizontal: Spacing.xs,
+    minWidth: 52,
+  },
+  rule: { height: 2, width: 28, backgroundColor: 'transparent', marginBottom: 6 },
   ruleActive: { backgroundColor: Colors.primary },
 });

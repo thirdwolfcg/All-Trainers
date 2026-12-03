@@ -6,6 +6,7 @@ import { Image, StyleSheet, View } from 'react-native';
 import { Screen } from '@/components/screen';
 import { Button, Chip, Field, Icon, Text, type IconName } from '@/components/ui';
 import { Colors, Radius, Spacing } from '@/constants/theme';
+import { useDiscardGuard } from '@/lib/discard-guard';
 import { photoUrl, uploadPostPhoto } from '@/lib/live';
 import { findIdea } from '@/lib/post-ideas';
 import { useStore } from '@/lib/store';
@@ -49,16 +50,20 @@ export default function NewPost() {
   const { idea: ideaId } = useLocalSearchParams<{ idea?: string }>();
   const idea = findIdea(ideaId);
   const [kind, setKind] = useState<PostKind>(idea?.kind ?? 'note');
-  const [title, setTitle] = useState('');
+  // "Post this" prefills title from the idea; body stays free for the instructor to write.
+  const [title, setTitle] = useState(idea?.titleHint ?? '');
   const [body, setBody] = useState('');
   const [link, setLink] = useState('');
   const [photo, setPhoto] = useState<string>();
+  const [posted, setPosted] = useState(false);
 
   const current = kinds.find((k) => k.kind === kind)!;
   const trimmedLink = link.trim();
   const linkOk = !trimmedLink || /^https:\/\/\S+\.\S+/i.test(trimmedLink);
   const needsLink = kind === 'video' && !trimmedLink;
   const canPost = title.trim().length > 1 && body.trim().length > 0 && linkOk && !needsLink;
+  const dirty = !posted && (!!title.trim() || !!body.trim() || !!photo || !!trimmedLink);
+  useDiscardGuard(dirty, 'Discard post?', 'You have an unfinished post.');
 
   const pickPhoto = async () => {
     const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [4, 3], quality: 0.8 });
@@ -95,6 +100,7 @@ export default function NewPost() {
       },
       mediaPath,
     );
+    setPosted(true);
     toast('Posted. Your followers see it on their Home and on your profile.');
     router.back();
   };
