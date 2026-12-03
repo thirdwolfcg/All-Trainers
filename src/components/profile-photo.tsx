@@ -28,7 +28,7 @@ export function ProfilePhoto({ name }: { name: string }) {
       return;
     }
     setBusy(true);
-    const up = await uploadAvatar(store.meId, uri);
+    const up = await uploadAvatar(store.meId, uri, res.assets[0].mimeType);
     setBusy(false);
     if (up.error || !up.path) {
       setError(`The photo didn't upload. ${up.error ?? ''}`.trim());
