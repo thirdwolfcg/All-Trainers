@@ -39,9 +39,9 @@ const kinds: { kind: PostKind; label: string; icon: IconName; titleHint: string;
     kind: 'playlist',
     label: 'Playlist',
     icon: 'musical-notes-outline',
-    titleHint: "Tuesday's Throwback Ride playlist",
-    bodyHint: 'What vibe is it? Which class was it for?',
-  },
+    titleHint: "It's Britney, Bitch — Throwback Ride",
+    bodyHint: 'The class set — drop the vibe and which class it was for. Followers get the link without DMing you.',
+  }
 ];
 
 export default function NewPost() {

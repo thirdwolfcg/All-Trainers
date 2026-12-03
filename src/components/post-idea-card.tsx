@@ -25,6 +25,18 @@ export function PostIdeaCard({ myClasses }: { myClasses: ClassSession[] }) {
       : `Nice ${styleLabel(cls.style)} class`
     : 'For today';
 
+  const nextDifferentKind = () => {
+    // Prefer a different post type so it doesn't feel like playlist → playlist.
+    for (let step = 1; step < options.length; step++) {
+      const next = options[(i + step) % options.length];
+      if (next.kind !== idea.kind) {
+        setI(i + step);
+        return;
+      }
+    }
+    setI(i + 1);
+  };
+
   return (
     <Card tone="gray" style={styles.card}>
       <View style={styles.top}>
@@ -43,7 +55,7 @@ export function PostIdeaCard({ myClasses }: { myClasses: ClassSession[] }) {
       <Text variant="heading">{idea.prompt}</Text>
       <View style={styles.row}>
         <Button size="sm" icon="create-outline" label="Post this" onPress={() => router.push({ pathname: '/post/new', params: { idea: idea.id } })} />
-        {options.length > 1 ? <Button size="sm" kind="ghost" label="Another idea" onPress={() => setI(i + 1)} /> : null}
+        {options.length > 1 ? <Button size="sm" kind="ghost" label="Another idea" onPress={nextDifferentKind} /> : null}
       </View>
     </Card>
   );

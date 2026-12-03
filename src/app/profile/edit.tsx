@@ -133,11 +133,7 @@ function EditInstructorProfile() {
 
   return (
     <Screen padTop={false}>
-      <Text variant="body" color="textSecondary">
-        This is what clients see when they find you.
-      </Text>
-
-      <View style={{ marginTop: Spacing.xl, gap: Spacing.xl }}>
+      <View style={{ gap: Spacing.xl }}>
         <ProfilePhoto name={name} />
         <Field label="Name" value={name} onChangeText={setName} placeholder="Maya Chen" autoComplete="name" maxLength={60} />
         <Field

@@ -430,7 +430,7 @@ export function PostCard({
 }: {
   post: Post;
   showAuthor?: boolean;
-  /** Compact = My Week illustrated cards; full = Feed / profiles. */
+  /** Compact = illustrated feed cards; full = older list layout / profiles. */
   variant?: 'full' | 'compact';
 }) {
   const store = useStore();
@@ -449,6 +449,19 @@ export function PostCard({
   if (variant === 'compact') {
     return (
       <View style={styles.weekCard}>
+        {showAuthor ? (
+          <Pressable
+            style={styles.weekAuthor}
+            onPress={() => router.push({ pathname: '/instructor/[id]', params: { id: instructor.id } })}
+            accessibilityRole="link"
+            accessibilityLabel={`${instructor.name}'s profile`}>
+            <Avatar name={instructor.name} size={28} uri={store.photoOf(instructor.id)} />
+            <Text variant="smallStrong" color="primary" style={{ flex: 1 }} numberOfLines={1}>
+              {instructor.name}
+            </Text>
+          </Pressable>
+        ) : null}
+
         <Pressable onPress={openPost} accessibilityRole="button" accessibilityLabel={`${post.title}, ${postKindLabel[post.kind]}`}>
           {post.imageUrl ? (
             <Image source={{ uri: post.imageUrl }} style={styles.weekHero} resizeMode="cover" accessibilityLabel={`Photo for ${post.title}`} />
@@ -489,7 +502,7 @@ export function PostCard({
         <View style={styles.weekFooter}>
           <View style={styles.weekDot} />
           <Text variant="small" color="textSecondary">
-            Shared with your community
+            {showAuthor ? `From ${instructor.name.split(' ')[0]}` : 'Shared with your community'}
           </Text>
         </View>
       </View>
@@ -574,6 +587,11 @@ const styles = StyleSheet.create({
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 4 },
     elevation: 2,
+  },
+  weekAuthor: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
   },
   weekHero: {
     width: '100%',

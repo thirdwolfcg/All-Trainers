@@ -44,17 +44,13 @@ export default function TabLayout() {
       <TabSlot style={{ flex: 1 }} />
       <TabList asChild>
         <TabBar bottomInset={insets.bottom}>
-          {/* Instructor: My Week · Feed · Create · Members · Messages. Create is an action, not a tab. */}
+          {/* Instructor: My Week · Feed · Create · Members · Messages. Client: Home · Feed · Discover · Messages. */}
           <TabTrigger name="index" href="/" asChild>
             <TabButton label={isInstructor ? 'My Week' : 'Home'} icon="home-outline" activeIcon="home" />
           </TabTrigger>
-          {isInstructor ? (
-            <TabTrigger name="feed" href="/feed" asChild>
-              <TabButton label="Feed" icon="newspaper-outline" activeIcon="newspaper" />
-            </TabTrigger>
-          ) : (
-            <TabTrigger name="feed" href="/feed" style={{ display: 'none' }} />
-          )}
+          <TabTrigger name="feed" href="/feed" asChild>
+            <TabButton label="Feed" icon="newspaper-outline" activeIcon="newspaper" />
+          </TabTrigger>
           {isInstructor ? <CreateTabButton /> : null}
           {isInstructor ? (
             <TabTrigger name="activity" href="/activity" asChild>

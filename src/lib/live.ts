@@ -487,38 +487,81 @@ function storiesFrom(storyRows: StoryRow[], viewRows: { story_id: string; viewer
 
 /* ---------- photos ---------- */
 
-/** Uploads a picked photo to post-photos/<me>/<random>.<ext> and returns the storage path. */
-export async function uploadPostPhoto(me: string, uri: string): Promise<{ path?: string; error?: string }> {
+function guessImageType(uri: string): string {
+  const lower = uri.toLowerCase();
+  if (lower.includes('.png')) return 'image/png';
+  if (lower.includes('.webp')) return 'image/webp';
+  if (lower.includes('.gif')) return 'image/gif';
+  if (lower.includes('.heic') || lower.includes('.heif')) return 'image/heic';
+  return 'image/jpeg';
+}
+
+/**
+ * Read a local/picked image into bytes. React Native's Blob often has no
+ * arrayBuffer(), so we prefer Response.arrayBuffer / XHR over blob.arrayBuffer.
+ */
+async function readImageBytes(uri: string): Promise<{ body: ArrayBuffer; type: string }> {
   try {
     const res = await fetch(uri);
+    const headerType = res.headers.get('content-type') || '';
+    if (typeof res.arrayBuffer === 'function') {
+      const body = await res.arrayBuffer();
+      const type = headerType.startsWith('image/') ? headerType : guessImageType(uri);
+      return { body, type };
+    }
     const blob = await res.blob();
-    const type = blob.type || 'image/jpeg';
+    const type = blob.type?.startsWith('image/') ? blob.type : headerType.startsWith('image/') ? headerType : guessImageType(uri);
+    if (typeof blob.arrayBuffer === 'function') {
+      return { body: await blob.arrayBuffer(), type };
+    }
+  } catch {
+    // Fall through to XHR — common for file:// / ph:// URIs on native.
+  }
+
+  const body = await new Promise<ArrayBuffer>((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('GET', uri, true);
+    xhr.responseType = 'arraybuffer';
+    xhr.onload = () => {
+      if (xhr.status === 200 || xhr.status === 0) resolve(xhr.response as ArrayBuffer);
+      else reject(new Error('Could not read that photo.'));
+    };
+    xhr.onerror = () => reject(new Error('Could not read that photo.'));
+    xhr.send();
+  });
+  return { body, type: guessImageType(uri) };
+}
+
+async function uploadImage(
+  bucket: string,
+  me: string,
+  uri: string,
+  maxBytes: number,
+): Promise<{ path?: string; error?: string }> {
+  try {
+    const { body, type } = await readImageBytes(uri);
     if (!type.startsWith('image/')) return { error: 'That file isn’t a photo.' };
-    if (blob.size > 5 * 1024 * 1024) return { error: 'That photo is over 5 MB. Try a smaller one.' };
+    if (body.byteLength > maxBytes) {
+      const mb = Math.round(maxBytes / (1024 * 1024));
+      return { error: `That photo is over ${mb} MB. Try a smaller one.` };
+    }
     const ext = type.split('/')[1]?.replace('jpeg', 'jpg') || 'jpg';
     const path = `${me}/${uuid()}.${ext}`;
-    const body = await blob.arrayBuffer();
-    const { error } = await supabase.storage.from(POST_PHOTOS_BUCKET).upload(path, body, { contentType: type, upsert: false });
+    const { error } = await supabase.storage.from(bucket).upload(path, body, { contentType: type, upsert: false });
     return error ? { error: error.message } : { path };
   } catch (e) {
     return { error: e instanceof Error ? e.message : 'Upload failed.' };
   }
 }
 
+/** Uploads a picked photo to post-photos/<me>/<random>.<ext> and returns the storage path. */
+export async function uploadPostPhoto(me: string, uri: string): Promise<{ path?: string; error?: string }> {
+  return uploadImage(POST_PHOTOS_BUCKET, me, uri, 5 * 1024 * 1024);
+}
+
 /** Uploads a new profile photo to avatars/<me>/<random>.<ext> and returns the storage path. */
 export async function uploadAvatar(me: string, uri: string): Promise<{ path?: string; error?: string }> {
-  try {
-    const blob = await (await fetch(uri)).blob();
-    const type = blob.type || 'image/jpeg';
-    if (!type.startsWith('image/')) return { error: 'That file isn’t a photo.' };
-    if (blob.size > 3 * 1024 * 1024) return { error: 'That photo is over 3 MB. Try a smaller one.' };
-    const ext = type.split('/')[1]?.replace('jpeg', 'jpg') || 'jpg';
-    const path = `${me}/${uuid()}.${ext}`;
-    const { error } = await supabase.storage.from(AVATARS_BUCKET).upload(path, await blob.arrayBuffer(), { contentType: type, upsert: false });
-    return error ? { error: error.message } : { path };
-  } catch (e) {
-    return { error: e instanceof Error ? e.message : 'Upload failed.' };
-  }
+  return uploadImage(AVATARS_BUCKET, me, uri, 3 * 1024 * 1024);
 }
 
 /* ---------- writes ---------- */

@@ -68,11 +68,7 @@ export function ProfilePhoto({ name }: { name: string }) {
           <Text variant="small" color="blushDeep">
             {error}
           </Text>
-        ) : (
-          <Text variant="small" color="textSecondary">
-            A clear photo of your face helps people recognize you at the studio.
-          </Text>
-        )}
+        ) : null}
       </View>
     </View>
   );

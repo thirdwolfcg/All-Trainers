@@ -47,7 +47,7 @@ export default function MeScreen() {
   const myBirthday = live ? auth.birthday : myClientRecord?.birthday;
 
   return (
-    <Screen back eyebrow="Account" title="Me">
+    <Screen back eyebrow="Account">
       {live && auth.profile ? (
         <Card
           tone="plain"

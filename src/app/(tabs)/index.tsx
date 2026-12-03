@@ -23,7 +23,6 @@ import { useMe } from '@/lib/me';
 import { useStore } from '@/lib/store';
 import { useToast } from '@/lib/toast';
 import { greetName } from '@/lib/names';
-import { weekLine } from '@/lib/week-lines';
 import { Tip } from '@/components/tip';
 
 export default function HomeScreen() {
@@ -296,7 +295,7 @@ function ClientHome() {
               {feedPosts.length ? (
                 <View style={{ marginBottom: Spacing.xxl }}>
                   {feedPosts.map((p) => (
-                    <PostCard key={p.id} post={p} showAuthor />
+                    <PostCard key={p.id} post={p} showAuthor variant="compact" />
                   ))}
                 </View>
               ) : (
@@ -359,7 +358,6 @@ function WeekCalendar({
   onSelectDay: (d: Date) => void;
   onToday: () => void;
 }) {
-  const itemCount = counts.reduce((sum, n) => sum + n, 0);
   const range = weekRangeLabel(start);
   const canBack = week > -12;
   const canForward = week < 52;
@@ -371,9 +369,6 @@ function WeekCalendar({
       <View style={styles.weekCalHead}>
         <View style={styles.weekCalTitleRow}>
           <Text variant="heading">Your week</Text>
-          <Text variant="small" color="textSecondary">
-            {itemCount} {itemCount === 1 ? 'item' : 'items'}
-          </Text>
         </View>
         {showToday ? (
           <Pressable onPress={onToday} hitSlop={8} accessibilityRole="button" accessibilityLabel="Go to today">
@@ -510,11 +505,6 @@ function InstructorWeek() {
   const [confirmAsk, setConfirmAsk] = useState<string | null>(null);
   const askToConfirm = confirmAsk ? store.subRequests.find((r) => r.id === confirmAsk) : undefined;
   const classToConfirm = askToConfirm ? store.classes.find((c) => c.id === askToConfirm.classId) : undefined;
-  // Cancelled classes stay on the list (so they can be brought back) but don't count.
-  const active = mine.filter((c) => c.status !== 'cancelled');
-  const studiosThisWeek = new Set(active.map((c) => c.studioId)).size;
-  // A new greeting line each time My Week opens.
-  const [lineSeed] = useState(() => Math.random());
   // Before the first class/event/post, the page is just a stage with the + button.
   const hasAnyClass = allMine.length > 0;
   const myEvents = store.events.filter((e) => e.instructorId === me.id && !e.cancelled);
@@ -557,8 +547,6 @@ function InstructorWeek() {
     return { kind: next.kind, week: target };
   })();
 
-  const firstName = greetName(me.name);
-
   return (
     <View style={{ flex: 1 }}>
       <Screen
@@ -570,15 +558,6 @@ function InstructorWeek() {
             <Text style={{ color: Colors.primary }}>.</Text>
           </>
         }
-        subtitle={weekLine(
-          {
-            name: firstName,
-            classes: active.length,
-            studios: studiosThisWeek,
-            studioName: store.studio(active[0]?.studioId ?? '')?.name,
-          },
-          lineSeed,
-        )}
         right={
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.xs }}>
             <Pressable
