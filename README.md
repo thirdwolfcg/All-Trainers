@@ -61,9 +61,9 @@ src/components/          design system (ui.tsx, cards.tsx, screen.tsx)
 src/constants/theme.ts   colors, type, spacing
 src/lib/                 types, dates, calendar, in-memory store
 src/data/sample.ts       made-up instructors, studios, classes, clients
-supabase/migrations/     database schema with row level security (run 0001 through 0013 in order; all have been run in Supabase)
+supabase/migrations/     database schema with row level security (run 0001 through 0021 in order in the Supabase SQL Editor)
 supabase/functions/       Edge Functions (describe-class: AI writing help for class descriptions)
-supabase/seed.sql        test accounts and data (run after the migrations)
+supabase/seed.sql        test accounts and data for every feature (run after all migrations; rerun to roll dates forward; who's who is at the top of the file)
 ```
 
 ## Phase 1 status
