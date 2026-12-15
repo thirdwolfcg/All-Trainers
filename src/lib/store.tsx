@@ -94,7 +94,8 @@ export type Store = {
   invitesFor: (eventId: string) => EventInvite[];
   myInvite: (eventId: string) => EventInvite | undefined;
   /** Create or update one of my events; returns its id. */
-  saveEvent: (e: Omit<ZomiEvent, 'id' | 'instructorId' | 'goingCount' | 'createdAt'> & { id?: string }) => string;
+  /** Create or update an event. A new event with inviteFollowers goes out to every follower (each gets an invite and a notification). */
+  saveEvent: (e: Omit<ZomiEvent, 'id' | 'instructorId' | 'goingCount' | 'createdAt'> & { id?: string }, opts?: { inviteFollowers?: boolean }) => string;
   cancelEvent: (id: string) => void;
   deleteEvent: (id: string) => void;
   /** Invite clients (my followers) to one of my events. Already invited people are skipped. */
@@ -492,7 +493,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         return invites.filter((i) => i.eventId === eventId && (ev?.instructorId === meId || i.clientId === meId));
       },
       myInvite: (eventId) => invites.find((i) => i.eventId === eventId && i.clientId === meId),
-      saveEvent(input) {
+      saveEvent(input, opts) {
         const existing = input.id ? events.find((e) => e.id === input.id) : undefined;
         const ev: ZomiEvent = {
           ...input,
@@ -502,7 +503,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           createdAt: existing?.createdAt ?? new Date().toISOString(),
         };
         setEvents((prev) => [...prev.filter((e) => e.id !== ev.id), ev]);
-        save(() => db.saveEvent(ev), 'your event');
+        const everyone = !existing && opts?.inviteFollowers ? visibleClients.map((c) => c.id).filter((c) => !blocked.has(c)) : [];
+        if (everyone.length) {
+          const stamp = new Date().toISOString();
+          setInvites((prev) => [...prev, ...everyone.map((clientId) => ({ eventId: ev.id, clientId, status: 'invited' as const, invitedAt: stamp }))]);
+        }
+        // Invites need the event to exist first, so they're sent after it saves.
+        save(async () => (await db.saveEvent(ev)) ?? (everyone.length ? db.invite(ev.id, everyone) : undefined), 'your event');
         return ev.id;
       },
       cancelEvent(id) {

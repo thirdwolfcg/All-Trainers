@@ -71,24 +71,31 @@ export default function NewEvent() {
     setPicking(false);
   };
 
+  // New events go out to every follower unless the instructor wants to pick guests.
+  const [everyone, setEveryone] = useState(true);
+  const followers = store.clients.length;
+
   const submit = () => {
     setTried(true);
     if (!ok || saving) return;
     setSaving(true);
-    const id = store.saveEvent({
-      id: editing?.id,
-      title: title.trim(),
-      description: description.trim() || undefined,
-      startsAt: startsAt.toISOString(),
-      endsAt: endsAt.toISOString(),
-      locationName: locationName.trim() || undefined,
-      address: address.trim() || undefined,
-      linkUrl: link,
-      capacity: cap,
-      coverPath: cover.path,
-      coverUrl: cover.url,
-      cancelled: editing?.cancelled,
-    });
+    const id = store.saveEvent(
+      {
+        id: editing?.id,
+        title: title.trim(),
+        description: description.trim() || undefined,
+        startsAt: startsAt.toISOString(),
+        endsAt: endsAt.toISOString(),
+        locationName: locationName.trim() || undefined,
+        address: address.trim() || undefined,
+        linkUrl: link,
+        capacity: cap,
+        coverPath: cover.path,
+        coverUrl: cover.url,
+        cancelled: editing?.cancelled,
+      },
+      { inviteFollowers: !editing && everyone },
+    );
     setCalendarSelectedDay(startsAt);
     if (editing) {
       const moved =
@@ -99,7 +106,8 @@ export default function NewEvent() {
       toast(moved && guests ? `Event updated. We told ${guests} ${guests === 1 ? 'guest' : 'guests'} what changed.` : 'Event updated.');
       router.back();
     } else {
-      router.replace({ pathname: '/event/[id]', params: { id, invite: invite ?? '1' } });
+      if (everyone && followers) toast(`Sent to all ${followers} of your followers. They'll get a notification.`);
+      router.replace({ pathname: '/event/[id]', params: { id, invite: everyone ? invite : (invite ?? '1') } });
     }
   };
 
@@ -109,7 +117,7 @@ export default function NewEvent() {
       <Text variant="body" color="textSecondary">
         {editing
           ? 'If you change the time or place, everyone invited (except people who said they can’t go) gets a notification automatically.'
-          : 'Only the people you invite see it. You pick them next.'}
+          : 'Goes out to all your followers. Each one gets a notification and can say Going, Maybe or Can’t go.'}
       </Text>
 
       <View style={{ marginTop: Spacing.xl, gap: Spacing.lg }}>
@@ -206,9 +214,31 @@ export default function NewEvent() {
         />
       </View>
 
+      {editing ? null : (
+        <View style={{ marginTop: Spacing.xl, gap: Spacing.sm }}>
+          <Text variant="eyebrow" color="textSecondary">
+            Who gets it
+          </Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm }}>
+            <Chip
+              label={followers ? `All my followers (${followers})` : 'All my followers'}
+              icon="people-outline"
+              selected={everyone}
+              onPress={() => setEveryone(true)}
+            />
+            <Chip label="Only people I pick" icon="person-add-outline" selected={!everyone} onPress={() => setEveryone(false)} />
+          </View>
+          <Text variant="small" color="textSecondary">
+            {everyone
+              ? 'You can still take back an invite from the guest list.'
+              : 'For a private event, like a birthday ride. Only the people you pick see it.'}
+          </Text>
+        </View>
+      )}
+
       <Button
-        label={saving ? 'Saving…' : editing ? 'Save changes' : 'Next: invite people'}
-        icon={editing ? 'checkmark' : 'arrow-forward'}
+        label={saving ? 'Saving…' : editing ? 'Save changes' : everyone ? 'Send to my followers' : 'Next: pick people'}
+        icon={editing ? 'checkmark' : everyone ? 'paper-plane-outline' : 'arrow-forward'}
         disabled={saving}
         onPress={submit}
         style={{ marginTop: Spacing.xxl }}
