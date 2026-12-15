@@ -32,7 +32,7 @@ function MemberList() {
       <Screen
         eyebrow="Your people"
         title="Members"
-        subtitle={`${store.clients.length} ${store.clients.length === 1 ? 'person follows' : 'people follow'} you. Track likes, weights, and prep notes so every class feels personal.`}>
+        subtitle={`${store.clients.length} ${store.clients.length === 1 ? 'regular' : 'regulars'}. Track likes, weights, and prep notes so every class feels personal.`}>
         <MembersSection />
       </Screen>
       {hasMembers ? (

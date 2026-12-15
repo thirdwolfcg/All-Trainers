@@ -49,7 +49,7 @@ FOR INSTRUCTORS
 • Need a sub? Ask the instructors you trust right in the app
 • Message the people booked in your class when plans change
 
-zomi is free for clients. Booking and payment still happen with each studio.
+zomi is free for regulars. Booking and payment still happen with each studio.
 
 Made in Denver for the instructors who make the workout worth it.
 
@@ -72,7 +72,7 @@ Answer Yes to: user-generated content, messaging and chat (people can message ea
 | Contact Info: Email Address | Sign-in email | App functionality |
 | User Content: Photos or Videos | Post photos (instructors) | App functionality |
 | User Content: Emails or Text Messages | In-app messages | App functionality |
-| User Content: Other User Content | Posts, classes, client notes, class updates | App functionality |
+| User Content: Other User Content | Posts, classes, notes about regulars, class updates | App functionality |
 | Identifiers: User ID | Account ID | App functionality |
 | Other Data | Birthday month and day (optional, only if shared), neighborhood, social handles, classes followed, booked and attended | App functionality |
 
@@ -84,7 +84,7 @@ No analytics, advertising or third-party tracking SDKs are in the app. If analyt
 - Password: the shared test password in `supabase/seed.sql` (paste it into App Store Connect, never into the listing)
 
 Notes for the reviewer:
-> zomi lets fitness clients follow their favorite instructors across studios. Sign in as the client account to see Home (classes from followed instructors and their posts), Discover and Messages. Sign in as the instructor account to see My Week, Add class, posting, Followers and the QR code. "Book it" links open each studio's own booking website; zomi does not sell classes or take payments. Accounts can be deleted in Me → Privacy → Delete my account. Users can report posts and profiles and block other users from the ⋯ menu on any post, profile or chat; blocked users are listed in Me → Privacy. Reports are reviewed within 24 hours.
+> zomi lets people who take fitness classes (we call them regulars) follow their favorite instructors across studios. Sign in as the client test account to see Home (classes from followed instructors and their posts), Discover and Messages. Sign in as the instructor account to see Home (Your week, Your posts and Members), Create (add a class, post or event), Messages and the QR code. "Book it" links open each studio's own booking website; zomi does not sell classes or take payments. Accounts can be deleted in Me → Privacy → Delete my account. Users can report posts and profiles and block other users from the ⋯ menu on any post, profile or chat; blocked users are listed in Me → Privacy. Reports are reviewed within 24 hours.
 
 
 **Screenshots**: `docs/store-screenshots/ios-6.9/` (1320 × 2868). Apple scales these down for smaller iPhones. iPad is turned off, so no iPad screenshots are needed.

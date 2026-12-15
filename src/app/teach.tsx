@@ -12,12 +12,12 @@ const points: { icon: IconName; title: string; body: string }[] = [
   {
     icon: 'calendar-outline',
     title: 'Post your week once',
-    body: 'Every class you teach, in one schedule. Your clients always know where to find you.',
+    body: 'Every class you teach, in one schedule. Your regulars always know where to find you.',
   },
   {
     icon: 'people-outline',
     title: 'Your clientele, organized',
-    body: 'Everyone who follows you in one list, with how often they come and when they last took your class.',
+    body: 'All your regulars in one list, with how often they come and when they last took your class.',
   },
   {
     icon: 'swap-horizontal',
@@ -72,7 +72,7 @@ export default function Teach() {
               For instructors · Denver
             </Text>
             <Text variant="display" align="center">
-              All your clients, one place.
+              All your regulars, one place.
             </Text>
             <Text variant="body" color="textSecondary" align="center">
               Teach at one studio or five. Keep your schedule, your people and the little details that matter together in one app.

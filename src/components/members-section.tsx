@@ -57,7 +57,7 @@ export function MembersSection() {
     <View>
       <Tip
         id="tip-followers"
-        text="Everyone who follows you. Tap a name to log what they love, working weights, and prep for their next class. Only you can see it."
+        text="All your regulars. Tap a name to log what they love, working weights, and prep for their next class. Only you can see it."
         pointer="none"
       />
       <BirthdayCard />
@@ -75,10 +75,10 @@ export function MembersSection() {
             <Pill label="Everyone" selected={filter === 'all'} onPress={() => setFilter('all')} />
             <Pill label={`Prep${prepCount ? ` · ${prepCount}` : ''}`} icon="sparkles-outline" selected={filter === 'prep'} onPress={() => setFilter('prep')} />
             <Pill label={`Notes${careCount ? ` · ${careCount}` : ''}`} selected={filter === 'care'} onPress={() => setFilter('care')} />
-            <Pill label={`Regulars${regularCount ? ` · ${regularCount}` : ''}`} selected={filter === 'regulars'} onPress={() => setFilter('regulars')} />
+            <Pill label={`Frequent${regularCount ? ` · ${regularCount}` : ''}`} selected={filter === 'regulars'} onPress={() => setFilter('regulars')} />
           </PillRow>
           <SectionHeader
-            title={filter === 'all' ? 'Everyone' : filter === 'prep' ? 'Ready to prep' : filter === 'care' ? 'With notes' : 'Regulars'}
+            title={filter === 'all' ? 'Everyone' : filter === 'prep' ? 'Ready to prep' : filter === 'care' ? 'With notes' : 'Frequent'}
             count={rows.length}
           />
           {rows.length ? (
@@ -93,7 +93,7 @@ export function MembersSection() {
                       <Text variant="heading">{clientName(client.name)}</Text>
                       <Text variant="small" color="textSecondary">
                         {count} {count === 1 ? 'class' : 'classes'} with you
-                        {last ? ` · last class ${sinceLabel(last)}` : ' · new follower'}
+                        {last ? ` · last class ${sinceLabel(last)}` : ' · new regular'}
                       </Text>
                       {preview ? (
                         <Text variant="small" color="primaryDeep" numberOfLines={1}>
@@ -126,7 +126,7 @@ export function MembersSection() {
         </>
       ) : (
         <View style={{ gap: Spacing.lg }}>
-          <EmptyState icon="people-outline" title="Nobody follows you yet" body="Share your QR after class. One scan and they land here for you to manage." />
+          <EmptyState icon="people-outline" title="No regulars yet" body="Share your QR after class. One scan and they land here for you to manage." />
           <Button icon="qr-code-outline" label="Invite people" onPress={() => router.push('/qr')} />
         </View>
       )}

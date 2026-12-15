@@ -27,7 +27,7 @@ export default function Welcome() {
 
           <Image source={require('@/assets/images/zomi-wordmark.png')} style={styles.wordmark} resizeMode="contain" accessibilityLabel="zomi" />
           <Text variant="display" align="center">
-            For instructors who teach everywhere and the clients who follow them anywhere
+            For instructors who teach everywhere and the regulars who follow them anywhere
           </Text>
           <Text variant="body" color="textSecondary" align="center">
             Every class your faves teach, every studio, one feed. No more screenshotting IG stories at 11pm.

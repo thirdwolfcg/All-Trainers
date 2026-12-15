@@ -27,10 +27,14 @@ const forInstructors: Item[] = [
   {
     icon: 'globe-outline',
     title: 'Your profile and schedule',
-    body: 'Public, so clients can find you. That includes your name, handle, bio, socials and classes.',
+    body: 'Public, so regulars can find you. That includes your name, handle, bio, socials and classes.',
   },
-  { icon: 'document-lock-outline', title: 'Your member notes', body: 'Likes, weights, prep and private notes. Only you can see them — members never do, and neither do other instructors.' },
-  { icon: 'chatbubbles-outline', title: 'Your messages', body: 'Only you and the client in the conversation can read them.' },
+  {
+    icon: 'document-lock-outline',
+    title: 'Your member notes',
+    body: 'Likes, weights, prep and private notes. Only you can see them — members never do, and neither do other instructors.',
+  },
+  { icon: 'chatbubbles-outline', title: 'Your messages', body: 'Only you and the regular in the conversation can read them.' },
   { icon: 'diamond-outline', title: 'Premium posts', body: 'Only you and your premium subscribers can open them.' },
 ];
 
@@ -102,7 +106,7 @@ export default function PrivacySettings() {
         <Text variant="bodyStrong">Delete my account</Text>
         <Text variant="small" color="textSecondary">
           {store.role === 'instructor'
-            ? 'Removes your profile, classes, posts, client list, notes and messages for good. This can’t be undone.'
+            ? 'Removes your profile, classes, posts, regulars list, notes and messages for good. This can’t be undone.'
             : 'Removes your profile, birthday, follows, class history and messages for good. This can’t be undone.'}
         </Text>
         {live ? (

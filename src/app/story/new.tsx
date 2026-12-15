@@ -67,7 +67,7 @@ export default function NewStory() {
   return (
     <Screen padTop={false}>
       <Text variant="body" color="textSecondary">
-        Your followers see it at the top of their Home. It disappears after 24 hours.
+        Your regulars see it at the top of their Home. It disappears after 24 hours.
       </Text>
 
       {/* Preview */}
@@ -83,7 +83,9 @@ export default function NewStory() {
           accessibilityLabel={photo ? 'Caption' : 'Story text'}
           style={[
             styles.input,
-            photo ? styles.captionInput : [styles.textInput, { color: colors.fg, fontSize: text.length > 90 ? 20 : 26, lineHeight: text.length > 90 ? 26 : 32 }],
+            photo
+              ? styles.captionInput
+              : [styles.textInput, { color: colors.fg, fontSize: text.length > 90 ? 20 : 26, lineHeight: text.length > 90 ? 26 : 32 }],
           ]}
         />
       </View>

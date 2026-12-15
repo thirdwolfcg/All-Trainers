@@ -27,9 +27,7 @@ export function SubSheet({ session, open, onClose }: { session: ClassSession; op
   const colleagues = store.teachersAt(studio.id, me.id);
   const asksForClass = store.subRequests.filter((r) => r.classId === session.id);
   const statusFor = (instructorId: string) =>
-    asksForClass
-      .filter((r) => r.toInstructorId === instructorId)
-      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0]?.status;
+    asksForClass.filter((r) => r.toInstructorId === instructorId).sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0]?.status;
 
   const start = new Date(session.startsAt);
   const message = coworkerInviteMessage({ fromName: me.name, fromHandle: me.handle, studioName: studio.name });
@@ -58,7 +56,7 @@ export function SubSheet({ session, open, onClose }: { session: ClassSession; op
             <View style={styles.emptyCrew}>
               <Text variant="body">No one from {studio.name} is on here yet.</Text>
               <Text variant="small" color="textSecondary">
-                Subs only go to instructors who teach at the same studio, so your clients get the class they signed up for. Invite your coworkers below.
+                Subs only go to instructors who teach at the same studio, so your regulars get the class they signed up for. Invite your coworkers below.
               </Text>
             </View>
           ) : (

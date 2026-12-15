@@ -209,8 +209,8 @@ export default function NewClass() {
     );
     toast(
       dates.length === 1
-        ? `${title.trim()} is on your schedule. Your followers can see it now.`
-        : `${dates.length} ${title.trim()} classes are on your schedule. Your followers can see them now.`,
+        ? `${title.trim()} is on your schedule. Your regulars can see it now.`
+        : `${dates.length} ${title.trim()} classes are on your schedule. Your regulars can see them now.`,
     );
     if (dates[0]) setCalendarSelectedDay(dates[0]);
     router.back();
@@ -226,8 +226,8 @@ export default function NewClass() {
       ) : null}
       <Text variant="body" color="textSecondary">
         {editing
-          ? 'Change the time or studio and everyone booked, plus your followers, gets a notification automatically. No Instagram story needed.'
-          : 'Your followers see it the second you post it.'}
+          ? 'Change the time or studio and everyone booked, plus your regulars, gets a notification automatically. No Instagram story needed.'
+          : 'Your regulars see it the second you post it.'}
       </Text>
 
       <View style={{ marginTop: Spacing.xl, gap: Spacing.xl }}>
@@ -240,7 +240,7 @@ export default function NewClass() {
           multiline
           maxLength={1000}
           style={{ minHeight: 96, paddingTop: 12, textAlignVertical: 'top' }}
-          hint="Optional, but clients love knowing what they're signing up for."
+          hint="Optional, but regulars love knowing what they're signing up for."
         />
         {suggestion ? (
           <Card tone="purple" style={{ gap: Spacing.md }}>
@@ -331,7 +331,7 @@ export default function NewClass() {
             value={newStudioHood}
             onChangeText={setNewStudioHood}
             placeholder="LoHi, RiNo, Wash Park…"
-            hint="Optional. Helps clients find it."
+            hint="Optional. Helps regulars find it."
           />
           <Button size="sm" label="Add studio" disabled={newStudio.trim().length < 2} onPress={addStudio} style={{ alignSelf: 'flex-start' }} />
         </View>
@@ -437,7 +437,7 @@ export default function NewClass() {
           placeholder="https://open.spotify.com/playlist/…"
           autoCapitalize="none"
           keyboardType="url"
-          hint="Clients see it on the class page."
+          hint="Regulars see it on the class page."
           error={playlistOk ? undefined : 'Links need to start with https://'}
         />
         <View style={{ gap: 6 }}>
@@ -486,7 +486,7 @@ export default function NewClass() {
               (confirmDelete === 'series' ? 'They come off your schedule for good. ' : 'It comes off your schedule for good. ') +
               (store.bookersOf(editing.id).length
                 ? 'People said they booked it, so they lose it from their week. Cancelling instead shows them it isn\u2019t happening.'
-                : 'To show followers it isn\u2019t happening instead, cancel it from My Week.')
+                : 'To show regulars it isn\u2019t happening instead, cancel it from My Week.')
             }
             confirmLabel="Delete"
             cancelLabel="Keep it"

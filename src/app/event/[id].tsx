@@ -241,7 +241,7 @@ function HostPanel({ event, past, onInvite }: { event: ZomiEvent; past: boolean;
   const [text, setText] = useState('');
   const [confirm, setConfirm] = useState<'cancel' | 'delete' | null>(null);
   const by = (s: Rsvp) => invites.filter((i) => i.status === s);
-  const nameOf = (cid: string) => store.clients.find((c) => c.id === cid)?.name ?? store.nameOf(cid) ?? 'A client';
+  const nameOf = (cid: string) => store.clients.find((c) => c.id === cid)?.name ?? store.nameOf(cid) ?? 'A regular';
 
   const audiences: { key: string; label: string; who: Rsvp[] }[] = [
     { key: 'going', label: `Going (${by('going').length})`, who: ['going'] },
@@ -372,7 +372,7 @@ function HostPanel({ event, past, onInvite }: { event: ZomiEvent; past: boolean;
         ))
       ) : (
         <Text variant="body" color="textSecondary">
-          Nobody&apos;s invited yet. Tap Invite to pick from your clients.
+          Nobody&apos;s invited yet. Tap Invite to pick from your regulars.
         </Text>
       )}
 

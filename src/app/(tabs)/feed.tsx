@@ -41,7 +41,7 @@ function MyFeed() {
         <EmptyState
           icon="images-outline"
           title="Nothing posted yet"
-          body="Tap Create to share an update, recipe, or playlist. Your followers see it here and on your profile."
+          body="Tap Create to share an update, recipe, or playlist. Your regulars see it here and on your profile."
         />
       )}
     </Screen>

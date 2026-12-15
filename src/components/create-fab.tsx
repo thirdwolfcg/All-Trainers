@@ -41,7 +41,7 @@ export function createActionsForPath(pathname: string): Action[] {
     ];
   }
   if (path.includes('/messages')) {
-    return [{ label: 'New message', hint: 'Message a follower', icon: 'chatbubble-outline', href: '/messages?compose=1' }];
+    return [{ label: 'New message', hint: 'Message a regular', icon: 'chatbubble-outline', href: '/messages?compose=1' }];
   }
 
   // My Week (and overlay screens): full set; class/event prefill the selected calendar day.
@@ -62,15 +62,7 @@ function menuBottom(insetsBottom: number) {
 }
 
 /** Floating create menu anchored above the bottom bar. */
-export function CreateMenu({
-  open,
-  onClose,
-  actions,
-}: {
-  open: boolean;
-  onClose: () => void;
-  actions: Action[];
-}) {
+export function CreateMenu({ open, onClose, actions }: { open: boolean; onClose: () => void; actions: Action[] }) {
   const insets = useSafeAreaInsets();
   const closeFabBottom = fabBottom(insets.bottom);
   const panelBottom = menuBottom(insets.bottom);
@@ -102,36 +94,32 @@ export function CreateMenu({
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={actions.length > 4}>
             <View style={styles.menu} accessibilityRole="menu">
-              {actions.length ? (
-                actions.map((a, i) => (
-                  <Pressable
-                    key={a.label}
-                    onPress={() => go(a.href)}
-                    accessibilityRole="menuitem"
-                    accessibilityLabel={`${a.label}. ${a.hint}`}
-                    style={({ pressed }) => [styles.item, i < actions.length - 1 && styles.itemRule, pressed && styles.itemPressed]}>
-                    <View style={styles.itemIcon}>
-                      <Icon name={a.icon} size={20} color="primary" />
-                    </View>
-                    <View style={{ flex: 1, gap: 1 }}>
-                      <Text variant="bodyStrong">{a.label}</Text>
-                      <Text variant="small" color="textSecondary">
-                        {a.hint}
-                      </Text>
-                    </View>
-                  </Pressable>
-                ))
-              ) : null}
+              {actions.length
+                ? actions.map((a, i) => (
+                    <Pressable
+                      key={a.label}
+                      onPress={() => go(a.href)}
+                      accessibilityRole="menuitem"
+                      accessibilityLabel={`${a.label}. ${a.hint}`}
+                      style={({ pressed }) => [styles.item, i < actions.length - 1 && styles.itemRule, pressed && styles.itemPressed]}>
+                      <View style={styles.itemIcon}>
+                        <Icon name={a.icon} size={20} color="primary" />
+                      </View>
+                      <View style={{ flex: 1, gap: 1 }}>
+                        <Text variant="bodyStrong">{a.label}</Text>
+                        <Text variant="small" color="textSecondary">
+                          {a.hint}
+                        </Text>
+                      </View>
+                    </Pressable>
+                  ))
+                : null}
             </View>
           </ScrollView>
         </View>
 
         {/* Mirror of the center Create control so +/× stays visible and tappable above the scrim. */}
-        <Pressable
-          onPress={onClose}
-          accessibilityRole="button"
-          accessibilityLabel="Close create menu"
-          style={[styles.closeFab, { bottom: closeFabBottom }]}>
+        <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Close create menu" style={[styles.closeFab, { bottom: closeFabBottom }]}>
           <Icon name="close" size={28} color="onPrimary" />
         </Pressable>
       </View>

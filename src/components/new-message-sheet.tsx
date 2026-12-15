@@ -18,9 +18,7 @@ export function NewMessageSheet({ open, onClose }: { open: boolean; onClose: () 
 
   const people = isInstructor
     ? store.clients.map((c) => ({ id: c.id, name: clientName(c.name), sub: c.isPremium ? 'Premium' : undefined }))
-    : store.instructors
-        .filter((i) => store.following.has(i.id))
-        .map((i) => ({ id: i.id, name: i.name, sub: `@${i.handle}` }));
+    : store.instructors.filter((i) => store.following.has(i.id)).map((i) => ({ id: i.id, name: i.name, sub: `@${i.handle}` }));
   const q = query.trim().toLowerCase();
   const shown = people.filter((p) => !q || p.name.toLowerCase().includes(q) || p.sub?.toLowerCase().includes(q));
 
@@ -39,14 +37,14 @@ export function NewMessageSheet({ open, onClose }: { open: boolean; onClose: () 
           <View style={styles.handle} />
           <Text variant="title">New message</Text>
           <Text variant="small" color="textSecondary" style={{ marginBottom: Spacing.md }}>
-            {isInstructor ? 'Message anyone who follows you.' : 'Message an instructor you follow.'}
+            {isInstructor ? 'Message any of your regulars.' : 'Message an instructor you follow.'}
           </Text>
           <View style={styles.search}>
             <Icon name="search" size={16} color="textSecondary" />
             <TextInput
               value={query}
               onChangeText={setQuery}
-              placeholder={isInstructor ? 'Search followers' : 'Search instructors'}
+              placeholder={isInstructor ? 'Search regulars' : 'Search instructors'}
               placeholderTextColor={Colors.textMuted}
               style={styles.searchInput}
               autoCapitalize="none"
@@ -79,7 +77,7 @@ export function NewMessageSheet({ open, onClose }: { open: boolean; onClose: () 
                 {people.length
                   ? 'No one by that name.'
                   : isInstructor
-                    ? 'No followers yet. Share your QR code after class to grow your crew.'
+                    ? 'No regulars yet. Share your QR code after class to grow your crew.'
                     : 'Follow an instructor first, then you can message them.'}
               </Text>
             )}

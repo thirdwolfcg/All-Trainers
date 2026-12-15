@@ -237,7 +237,7 @@ export function ClassReviews({ cls }: { cls: ClassSession }) {
       </View>
       {reviews.length ? (
         reviews.map((r) => {
-          const name = clientName(store.clients.find((c) => c.id === r.clientId)?.name ?? store.nameOf(r.clientId) ?? 'A client');
+          const name = clientName(store.clients.find((c) => c.id === r.clientId)?.name ?? store.nameOf(r.clientId) ?? 'A regular');
           return (
             <View key={r.id} style={styles.review}>
               <Avatar name={name} size={36} uri={store.photoOf(r.clientId)} />

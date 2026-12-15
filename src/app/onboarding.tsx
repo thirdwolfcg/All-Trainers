@@ -74,7 +74,10 @@ export default function Onboarding() {
 
   if (step === 0) {
     return (
-      <Screen eyebrow={role ? stepLabel(1) : undefined} title="Hiii, taking a class or teaching it?" subtitle="Teach and take? Love that. Just use a separate email for each side.">
+      <Screen
+        eyebrow={role ? stepLabel(1) : undefined}
+        title="Hiii, taking a class or teaching it?"
+        subtitle="Teach and take? Love that. Just use a separate email for each side.">
         <View style={{ gap: Spacing.md, marginBottom: Spacing.xxl }}>
           <RoleCard
             icon="heart-outline"
@@ -100,9 +103,18 @@ export default function Onboarding() {
   if (step === 1) {
     const canContinue = name.trim().length > 0 && (!isInstructor || (handleOk && teach.length > 0));
     return (
-      <Screen eyebrow={stepLabel(2)} title={isInstructor ? 'Set up your profile' : 'What should we call you?'} subtitle={isInstructor ? 'This is what clients see when they find you.' : 'Your instructors will see this name.'}>
+      <Screen
+        eyebrow={stepLabel(2)}
+        title={isInstructor ? 'Set up your profile' : 'What should we call you?'}
+        subtitle={isInstructor ? 'This is what regulars see when they find you.' : 'Your instructors will see this name.'}>
         <View style={{ gap: Spacing.lg, marginBottom: Spacing.xxl }}>
-          <Field label="Name" value={name} onChangeText={setName} placeholder={isInstructor ? 'Maya Chen' : 'First name and last initial is fine'} autoComplete="name" />
+          <Field
+            label="Name"
+            value={name}
+            onChangeText={setName}
+            placeholder={isInstructor ? 'Maya Chen' : 'First name and last initial is fine'}
+            autoComplete="name"
+          />
           {isInstructor ? (
             <>
               <Field
@@ -134,7 +146,7 @@ export default function Onboarding() {
                 onChangeText={(t) => setInstagram(t.replace(/[^A-Za-z0-9_.@]/g, ''))}
                 placeholder="@yourhandle"
                 autoCapitalize="none"
-                hint="Optional. Shows on your profile so clients can find you."
+                hint="Optional. Shows on your profile so regulars can find you."
               />
               <Field
                 label="TikTok"
@@ -144,10 +156,23 @@ export default function Onboarding() {
                 autoCapitalize="none"
                 hint="Optional."
               />
-              <Field label="Bio" value={bio} onChangeText={setBio} placeholder="Your vibe in a sentence or two" multiline style={{ minHeight: 88, paddingTop: 12, textAlignVertical: 'top' }} />
+              <Field
+                label="Bio"
+                value={bio}
+                onChangeText={setBio}
+                placeholder="Your vibe in a sentence or two"
+                multiline
+                style={{ minHeight: 88, paddingTop: 12, textAlignVertical: 'top' }}
+              />
             </>
           ) : null}
-          <Field label="Neighborhood" value={neighborhood} onChangeText={setNeighborhood} placeholder="LoHi, RiNo, Wash Park…" hint="Optional. Helps us show classes near you." />
+          <Field
+            label="Neighborhood"
+            value={neighborhood}
+            onChangeText={setNeighborhood}
+            placeholder="LoHi, RiNo, Wash Park…"
+            hint="Optional. Helps us show classes near you."
+          />
           {error ? (
             <Text variant="small" color="blushDeep">
               {error}

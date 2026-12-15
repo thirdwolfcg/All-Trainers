@@ -31,14 +31,14 @@ export default function MessagesScreen() {
 
   const nameFor = (otherId: string) =>
     isInstructor
-      ? clientName(store.clients.find((c) => c.id === otherId)?.name ?? store.nameOf(otherId) ?? 'Client')
+      ? clientName(store.clients.find((c) => c.id === otherId)?.name ?? store.nameOf(otherId) ?? 'Regular')
       : (store.instructor(otherId)?.name ?? 'Instructor');
 
   return (
     <Screen
       eyebrow="DMs"
       title="Messages"
-      subtitle={isInstructor ? 'Your followers, all in one inbox.' : 'Slide into your instructor’s DMs. Respectfully.'}
+      subtitle={isInstructor ? 'Your regulars, all in one inbox.' : 'Slide into your instructor’s DMs. Respectfully.'}
       right={
         <Pressable onPress={() => setComposing(true)} style={styles.compose} accessibilityRole="button" accessibilityLabel="New message">
           <Icon name="create-outline" size={22} color="onPrimary" />
@@ -51,7 +51,7 @@ export default function MessagesScreen() {
           <EmptyState
             icon="chatbubbles-outline"
             title="Quiet in here"
-            body={isInstructor ? 'Message a follower to say hi, or wait for them to slide in.' : "Message an instructor you follow. They don't bite."}
+            body={isInstructor ? 'Message a regular to say hi, or wait for them to slide in.' : "Message an instructor you follow. They don't bite."}
           />
           <Button icon="create-outline" label="New message" onPress={() => setComposing(true)} />
         </>

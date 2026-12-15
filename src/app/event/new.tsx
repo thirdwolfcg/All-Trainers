@@ -106,7 +106,7 @@ export default function NewEvent() {
       toast(moved && guests ? `Event updated. We told ${guests} ${guests === 1 ? 'guest' : 'guests'} what changed.` : 'Event updated.');
       router.back();
     } else {
-      if (everyone && followers) toast(`Sent to all ${followers} of your followers. They'll get a notification.`);
+      if (everyone && followers) toast(`Sent to all ${followers} of your regulars. They'll get a notification.`);
       router.replace({ pathname: '/event/[id]', params: { id, invite: everyone ? invite : (invite ?? '1') } });
     }
   };
@@ -117,7 +117,7 @@ export default function NewEvent() {
       <Text variant="body" color="textSecondary">
         {editing
           ? 'If you change the time or place, everyone invited (except people who said they can’t go) gets a notification automatically.'
-          : 'Goes out to all your followers. Each one gets a notification and can say Going, Maybe or Can’t go.'}
+          : 'Goes out to all your regulars. Each one gets a notification and can say Going, Maybe or Can’t go.'}
       </Text>
 
       <View style={{ marginTop: Spacing.xl, gap: Spacing.lg }}>
@@ -221,7 +221,7 @@ export default function NewEvent() {
           </Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm }}>
             <Chip
-              label={followers ? `All my followers (${followers})` : 'All my followers'}
+              label={followers ? `All my regulars (${followers})` : 'All my regulars'}
               icon="people-outline"
               selected={everyone}
               onPress={() => setEveryone(true)}
@@ -237,7 +237,7 @@ export default function NewEvent() {
       )}
 
       <Button
-        label={saving ? 'Saving…' : editing ? 'Save changes' : everyone ? 'Send to my followers' : 'Next: pick people'}
+        label={saving ? 'Saving…' : editing ? 'Save changes' : everyone ? 'Send to my regulars' : 'Next: pick people'}
         icon={editing ? 'checkmark' : everyone ? 'paper-plane-outline' : 'arrow-forward'}
         disabled={saving}
         onPress={submit}

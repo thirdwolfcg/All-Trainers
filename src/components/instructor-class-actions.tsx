@@ -41,7 +41,7 @@ export function InstructorClassActions({
 
   const told = store.changeAudience(session.id);
   const toldLine = told
-    ? `${told} ${told === 1 ? 'person' : 'people'} (everyone booked and your followers) get a notification right away. No need to post about it.`
+    ? `${told} ${told === 1 ? 'person' : 'people'} (everyone booked and your regulars) get a notification right away. No need to post about it.`
     : 'Anyone who books later will see it.';
   const when = `${dayLabel(new Date(session.startsAt))}`;
   const justify = align === 'end' ? 'flex-end' : 'flex-start';
@@ -82,7 +82,7 @@ export function InstructorClassActions({
       <ConfirmSheet
         open={confirmDelete}
         title={`Delete ${session.title}?`}
-        body="It comes off your schedule for good. Keeping it cancelled shows your followers it isn't happening."
+        body="It comes off your schedule for good. Keeping it cancelled shows your regulars it isn't happening."
         confirmLabel="Delete"
         destructive
         onConfirm={() => {

@@ -628,7 +628,7 @@ function InstructorWeek() {
               title={`Cover ${classToConfirm?.title ?? 'this class'}?`}
               body={
                 classToConfirm
-                  ? `${dayLabel(new Date(classToConfirm.startsAt))} at ${new Date(classToConfirm.startsAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}, ${store.studio(classToConfirm.studioId)?.name}. It goes on your schedule and their clients will see you're subbing.`
+                  ? `${dayLabel(new Date(classToConfirm.startsAt))} at ${new Date(classToConfirm.startsAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}, ${store.studio(classToConfirm.studioId)?.name}. It goes on your schedule and their regulars will see you're subbing.`
                   : ''
               }
               confirmLabel="I got you"
@@ -636,7 +636,7 @@ function InstructorWeek() {
               onConfirm={() => {
                 if (!askToConfirm) return;
                 store.respondToSub(askToConfirm.id, true);
-                toast(`You're covering ${classToConfirm?.title}. It's on your week, and everyone booked plus your followers just got a heads up.`);
+                toast(`You're covering ${classToConfirm?.title}. It's on your week, and everyone booked plus your regulars just got a heads up.`);
               }}
               onClose={() => setConfirmAsk(null)}
             />

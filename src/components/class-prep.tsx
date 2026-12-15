@@ -112,7 +112,7 @@ export function ClassPrepPanel({ session }: { session: ClassSession }) {
         <EmptyState
           icon="people-outline"
           title="No in-app bookings yet"
-          body="When followers mark this class booked, their likes, needs, and weights land here."
+          body="When regulars mark this class booked, their likes, needs, and weights land here."
         />
       )}
 
@@ -141,17 +141,7 @@ export function ClassPrepPanel({ session }: { session: ClassSession }) {
   );
 }
 
-function PrepCard({
-  person,
-  open,
-  onToggle,
-  subtle,
-}: {
-  person: PrepPerson;
-  open: boolean;
-  onToggle: () => void;
-  subtle?: boolean;
-}) {
+function PrepCard({ person, open, onToggle, subtle }: { person: PrepPerson; open: boolean; onToggle: () => void; subtle?: boolean }) {
   const store = useStore();
   const c = person.client;
   const first = person.name.split(' ')[0];
@@ -221,10 +211,7 @@ function PrepCard({
             </Text>
           )}
           {canOpenProfile ? (
-            <Pressable
-              onPress={() => router.push({ pathname: '/client/[id]', params: { id: person.id } })}
-              style={styles.link}
-              accessibilityRole="link">
+            <Pressable onPress={() => router.push({ pathname: '/client/[id]', params: { id: person.id } })} style={styles.link} accessibilityRole="link">
               <Icon name="person-outline" size={16} color="primary" />
               <Text variant="smallStrong" color="primary">
                 Open member care

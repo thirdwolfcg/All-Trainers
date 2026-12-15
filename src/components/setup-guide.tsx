@@ -57,7 +57,7 @@ export function SetupGuide() {
             icon: 'create-outline',
             title: 'Make your first post',
             short: 'First post',
-            why: 'A hello, a playlist or your go-to smoothie. It gives new followers something to see.',
+            why: 'A hello, a playlist or your go-to smoothie. It gives new regulars something to see.',
             done: store.posts.some((p) => p.instructorId === me),
             href: '/post/new',
           },

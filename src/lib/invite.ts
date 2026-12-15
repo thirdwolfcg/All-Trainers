@@ -18,7 +18,7 @@ const first = (name: string) => name.split(' ')[0];
 /** Instructor to a coworker at the same studio. */
 export function coworkerInviteMessage(opts: { fromName: string; fromHandle: string; studioName: string }) {
   return (
-    `Hey! It's ${first(opts.fromName)}. I'm on zomi, where my clients follow my schedule across every studio I teach at. ` +
+    `Hey! It's ${first(opts.fromName)}. I'm on zomi, where my regulars follow my schedule across every studio I teach at. ` +
     `It's also how ${opts.studioName} instructors find subs for each other. Founding instructors are free right now, join me: ` +
     inviteLink({ ref: opts.fromHandle, forInstructors: true })
   );
@@ -45,7 +45,7 @@ export function bringAFriendMessage(opts: { fromName: string; refId: string; ins
 export function instructorInviteMessage(opts: { fromName: string; refId: string }) {
   return (
     `Hi! It's ${first(opts.fromName)} from your class. I'd follow you everywhere if you were on zomi, ` +
-    `it's an app where clients can see your schedule across every studio you teach at, no more hunting for IG stories. ` +
+    `it's an app where regulars can see your schedule across every studio you teach at, no more hunting for IG stories. ` +
     `It's free for founding instructors right now: ${inviteLink({ ref: opts.refId, forInstructors: true })}`
   );
 }

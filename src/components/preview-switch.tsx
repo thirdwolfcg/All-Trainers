@@ -32,14 +32,14 @@ export function PreviewSwitch() {
               accessibilityState={{ selected: active }}
               style={[styles.segmentItem, active && styles.segmentActive]}>
               <Text variant="smallStrong" color={active ? 'primaryDeep' : 'textSecondary'}>
-                {r === 'client' ? 'Client view' : 'Instructor view'}
+                {r === 'client' ? 'Regular view' : 'Instructor view'}
               </Text>
             </Pressable>
           );
         })}
       </View>
       <Text variant="small" color="textSecondary">
-        Switch sides to see the app the way clients and instructors will.{' '}
+        Switch sides to see the app the way regulars and instructors will.{' '}
         <Text
           variant="smallStrong"
           color="primary"

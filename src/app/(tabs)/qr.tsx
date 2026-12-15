@@ -21,7 +21,7 @@ export default function MyQr() {
   if (!me || store.role !== 'instructor') {
     return (
       <Screen back title="My QR code">
-        <EmptyState icon="qr-code-outline" title="For instructors" body="Instructors get a QR code clients can scan to follow them." />
+        <EmptyState icon="qr-code-outline" title="For instructors" body="Instructors get a QR code regulars can scan to follow them." />
       </Screen>
     );
   }

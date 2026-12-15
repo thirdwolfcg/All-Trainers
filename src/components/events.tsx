@@ -105,7 +105,7 @@ export function MyEvents({ hideEmpty, hideCreate }: { hideEmpty?: boolean; /** W
         <Card tone="gray" style={{ gap: Spacing.sm }}>
           <Text variant="bodyStrong">Get your people together outside class.</Text>
           <Text variant="small" color="textSecondary">
-            A run club, a pop up, brunch after Saturday&apos;s class. Invite clients and see who&apos;s coming.
+            A run club, a pop up, brunch after Saturday&apos;s class. Invite regulars and see who&apos;s coming.
           </Text>
           {hideCreate ? null : (
             <Button
@@ -251,7 +251,7 @@ export function InviteSheet({ eventId, open, onClose }: { eventId: string; open:
         <View style={styles.inner}>
           <Text variant="title">Invite people</Text>
           <Text variant="small" color="textSecondary" style={{ marginBottom: Spacing.md }}>
-            You can invite anyone who follows you. They get it on their Home and can answer Going, Maybe or Can&apos;t go.
+            You can invite any of your regulars. They get it on their Home and can answer Going, Maybe or Can&apos;t go.
           </Text>
           {people.length ? (
             <>
@@ -265,11 +265,11 @@ export function InviteSheet({ eventId, open, onClose }: { eventId: string; open:
                 <TextInput
                   value={query}
                   onChangeText={setQuery}
-                  placeholder="Search your clients"
+                  placeholder="Search your regulars"
                   placeholderTextColor={Colors.textMuted}
                   style={styles.searchInput}
                   autoCapitalize="none"
-                  accessibilityLabel="Search your clients"
+                  accessibilityLabel="Search your regulars"
                 />
               </View>
               <ScrollView style={{ maxHeight: 340 }} keyboardShouldPersistTaps="handled">
@@ -303,7 +303,7 @@ export function InviteSheet({ eventId, open, onClose }: { eventId: string; open:
             </>
           ) : (
             <Text variant="body" color="textSecondary">
-              Nobody follows you yet. Share your QR code at class and people can follow you in one tap.
+              No regulars yet. Share your QR code at class and people can follow you in one tap.
             </Text>
           )}
           <View style={{ flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.lg }}>

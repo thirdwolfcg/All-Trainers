@@ -175,7 +175,7 @@ export function PostsSection({ meId }: { meId: string }) {
         <EmptyState
           icon="images-outline"
           title="Nothing posted yet"
-          body="Tap + to share an update, recipe, playlist or something from Pinterest. Your followers see it on their Home and on your profile."
+          body="Tap + to share an update, recipe, playlist or something from Pinterest. Your regulars see it on their Home and on your profile."
         />
       ) : showBoards ? (
         <View style={styles.grid}>

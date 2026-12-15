@@ -20,7 +20,7 @@ const instructorSlides = (name?: string): Slide[] => [
   {
     icon: 'calendar-outline',
     title: 'Post your classes once',
-    body: 'Add a class at any studio, make it weekly, and you’re done. Your followers always know where to find you, no more 24 hour stories.',
+    body: 'Add a class at any studio, make it weekly, and you’re done. Your regulars always know where to find you, no more 24 hour stories.',
   },
   {
     icon: 'qr-code-outline',

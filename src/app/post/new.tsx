@@ -47,7 +47,7 @@ const kinds: Option[] = [
     label: 'Playlist',
     icon: 'musical-notes-outline',
     titleHint: "It's Britney, Bitch — Throwback Ride",
-    bodyHint: 'The class set — drop the vibe and which class it was for. Followers get the link without DMing you.',
+    bodyHint: 'The class set — drop the vibe and which class it was for. Regulars get the link without DMing you.',
   },
   {
     // Saved as a photo post with a Pinterest link, so no database change is needed.
@@ -121,14 +121,14 @@ export default function NewPost() {
       mediaPath,
     );
     setPosted(true);
-    toast('Posted. Your followers see it on their Home and on your profile.');
+    toast('Posted. Your regulars see it on their Home and on your profile.');
     router.back();
   };
 
   return (
     <Screen padTop={false}>
       <Text variant="body" color="textSecondary">
-        Shows on your profile and on your followers&apos; Home.
+        Shows on your profile and on your regulars&apos; Home.
       </Text>
       {idea ? (
         <View style={styles.idea}>

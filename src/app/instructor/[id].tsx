@@ -249,7 +249,7 @@ export default function InstructorProfile() {
               <EmptyState
                 icon="images-outline"
                 title="No posts yet"
-                body={isOwnProfile ? 'Share an update, a recipe or a playlist. Your followers see it here.' : 'Recipes, playlists and updates land here.'}
+                body={isOwnProfile ? 'Share an update, a recipe or a playlist. Your regulars see it here.' : 'Recipes, playlists and updates land here.'}
               />
             )}
           </>

@@ -60,7 +60,7 @@ export default function MeScreen() {
             <Text variant="title">{auth.profile.display_name}</Text>
             <Text variant="small" color="textSecondary">
               {auth.profile.handle ? `@${auth.profile.handle} · ` : ''}
-              {auth.profile.role === 'instructor' ? 'Instructor' : 'Client'} · {auth.session?.user.email}
+              {auth.profile.role === 'instructor' ? 'Instructor' : 'Regular'} · {auth.session?.user.email}
             </Text>
           </View>
           <Icon name="chevron-forward" size={18} color="textSecondary" />
@@ -107,7 +107,7 @@ export default function MeScreen() {
         <Button
           kind="soft"
           icon="eye-outline"
-          label="See my profile like clients do"
+          label="See my profile like regulars do"
           onPress={() => router.push({ pathname: '/instructor/[id]', params: { id: me.id } })}
           style={{ marginVertical: Spacing.lg }}
         />
@@ -144,7 +144,7 @@ export default function MeScreen() {
             <Divider />
             <SettingRow icon="calendar-outline" label="Calendar sync" />
             <Divider />
-            <SettingRow icon="diamond-outline" label="Premium for my clients" />
+            <SettingRow icon="diamond-outline" label="Premium for my regulars" />
             <Divider />
             <SettingRow icon="card-outline" label="My plan" value={me?.isFounding ? 'Founding, free' : 'Standard'} />
           </>

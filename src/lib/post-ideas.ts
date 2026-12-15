@@ -55,7 +55,7 @@ const ideas: Record<IdeaMoment, PostIdea[]> = {
     {
       id: 'n-pl-love',
       kind: 'playlist',
-      prompt: 'One playlist link. Your followers will love you for it.',
+      prompt: 'One playlist link. Your regulars will love you for it.',
       titleHint: 'Class playlist',
     },
     { id: 'n-form', kind: 'video', prompt: 'Quick form tip for the move everyone gets wrong in class.', titleHint: 'Form check' },

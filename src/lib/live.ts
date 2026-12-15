@@ -379,13 +379,13 @@ export async function loadLive(me: string, role: Role): Promise<LiveData> {
       }
       lastErr = notesR.error;
     }
-    if (lastErr) throw new Error(`client notes: ${lastErr.message}`);
+    if (lastErr) throw new Error(`regular notes: ${lastErr.message}`);
     const listR = await listP;
     const care: Record<string, CareRow> = {};
     notesRows.forEach((n) => {
       care[n.client_id] = n;
     });
-    clients = rows(listR as Rows<Record<string, never>>, 'client list').map((c: Record<string, never>) => {
+    clients = rows(listR as Rows<Record<string, never>>, 'regulars list').map((c: Record<string, never>) => {
       const n = care[c.client_id];
       return {
         id: c.client_id,
@@ -563,12 +563,7 @@ async function readImageBytes(uri: string): Promise<{ body: ArrayBuffer; type: s
   return { body, type: guessImageType(uri) };
 }
 
-async function uploadImage(
-  bucket: string,
-  me: string,
-  uri: string,
-  maxBytes: number,
-): Promise<{ path?: string; error?: string }> {
+async function uploadImage(bucket: string, me: string, uri: string, maxBytes: number): Promise<{ path?: string; error?: string }> {
   try {
     const { body, type } = await readImageBytes(uri);
     if (!type.startsWith('image/')) return { error: 'That file isn’t a photo.' };

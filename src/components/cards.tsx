@@ -109,7 +109,7 @@ function SpotRow({ session }: { session: ClassSession }) {
       <ConfirmSheet
         open={confirmOffer}
         title="Offer your spot?"
-        body={`We'll tell people waiting for this class and ${first}'s followers. When someone claims it, move your booking to their name with the studio (or where you booked) so you skip the late cancel fee.`}
+        body={`We'll tell people waiting for this class and ${first}'s regulars. When someone claims it, move your booking to their name with the studio (or where you booked) so you skip the late cancel fee.`}
         confirmLabel="Offer my spot"
         cancelLabel="Keep my spot"
         onConfirm={() => {
