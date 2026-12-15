@@ -31,7 +31,7 @@ function MemberList() {
     <View style={{ flex: 1 }}>
       <Screen
         eyebrow="Your people"
-        title="Members"
+        title="Regulars"
         subtitle={`${store.clients.length} ${store.clients.length === 1 ? 'regular' : 'regulars'}. Track likes, weights, and prep notes so every class feels personal.`}>
         <MembersSection />
       </Screen>

@@ -120,7 +120,7 @@ export function MembersSection() {
             <EmptyState
               icon="search-outline"
               title={filter === 'prep' ? 'Nobody to prep yet' : 'No matches'}
-              body={filter === 'prep' ? 'Open a member and add a prep note for their next class.' : 'Try another search or filter.'}
+              body={filter === 'prep' ? 'Open a regular and add a prep note for their next class.' : 'Try another search or filter.'}
             />
           )}
         </>

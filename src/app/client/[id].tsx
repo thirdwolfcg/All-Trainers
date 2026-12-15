@@ -43,7 +43,7 @@ export default function ClientDetail() {
   if (!client) {
     return (
       <Screen nav padTop={false}>
-        <EmptyState icon="person-outline" title="Member not found" body="They may have unfollowed." />
+        <EmptyState icon="person-outline" title="Regular not found" body="They may have unfollowed." />
       </Screen>
     );
   }
@@ -161,7 +161,7 @@ function MemberCareEditor({ client, first }: { client: Client; first: string }) 
   return (
     <>
       <Text variant="heading" style={{ marginBottom: Spacing.xs }}>
-        Member care
+        Care notes
       </Text>
       <Text variant="small" color="textSecondary" style={{ marginBottom: Spacing.lg }}>
         These show up on class prep when {first} is booked. Private to you — saves when you tap away.
@@ -268,7 +268,7 @@ function MemberCareEditor({ client, first }: { client: Client; first: string }) 
       <View style={[styles.row, { marginBottom: Spacing.xxl }]}>
         <Icon name="lock-closed-outline" size={14} color="textMuted" />
         <Text variant="small" color="textSecondary" style={{ flex: 1 }}>
-          Only you can see member care. {first} can&apos;t, and neither can other instructors.
+          Only you can see these notes. {first} can&apos;t, and neither can other instructors.
         </Text>
       </View>
     </>

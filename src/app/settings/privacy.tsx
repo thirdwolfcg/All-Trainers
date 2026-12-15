@@ -31,8 +31,8 @@ const forInstructors: Item[] = [
   },
   {
     icon: 'document-lock-outline',
-    title: 'Your member notes',
-    body: 'Likes, weights, prep and private notes. Only you can see them — members never do, and neither do other instructors.',
+    title: 'Your notes on regulars',
+    body: 'Likes, weights, prep and private notes. Only you can see them — regulars never do, and neither do other instructors.',
   },
   { icon: 'chatbubbles-outline', title: 'Your messages', body: 'Only you and the regular in the conversation can read them.' },
   { icon: 'diamond-outline', title: 'Premium posts', body: 'Only you and your premium subscribers can open them.' },

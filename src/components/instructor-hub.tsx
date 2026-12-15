@@ -16,7 +16,7 @@ export type HubTab = 'week' | 'posts' | 'members';
 export const HUB_TABS: { id: HubTab; label: string }[] = [
   { id: 'week', label: 'Your week' },
   { id: 'posts', label: 'Your posts' },
-  { id: 'members', label: 'Members' },
+  { id: 'members', label: 'Regulars' },
 ];
 
 /** Profile header: photo, name and View profile on the left; share, notifications and settings on the right. */

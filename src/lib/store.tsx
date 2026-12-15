@@ -646,7 +646,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
                 weights: patch.weights,
                 prepNotes: patch.prepNotes,
               }),
-            'member notes',
+            'those notes',
           );
         }
       },

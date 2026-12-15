@@ -30,7 +30,7 @@ const instructorSlides = (name?: string): Slide[] => [
   {
     icon: 'heart-outline',
     title: 'Keep them close',
-    body: 'Share playlists, recipes and updates. On Members and class prep, track likes, needs, exercises and weights so every regular gets the extra touch.',
+    body: 'Share playlists, recipes and updates. On Regulars and class prep, track likes, needs, exercises and weights so every regular gets the extra touch.',
   },
 ];
 

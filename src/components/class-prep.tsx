@@ -36,7 +36,7 @@ export function ClassPrepPanel({ session }: { session: ClassSession }) {
         const client = clients.find((c) => c.id === id);
         return {
           id,
-          name: client?.name ?? store.nameOf(id) ?? 'Member',
+          name: client?.name ?? store.nameOf(id) ?? 'Regular',
           client,
           source: 'booked' as const,
         };
@@ -183,7 +183,7 @@ function PrepCard({ person, open, onToggle, subtle }: { person: PrepPerson; open
             </Text>
           ) : !c ? (
             <Text variant="small" color="textSecondary">
-              Marked booked · no member notes yet
+              Marked booked · no notes yet
             </Text>
           ) : !hasMemberCare(c) ? (
             <Text variant="small" color="textSecondary">
@@ -214,7 +214,7 @@ function PrepCard({ person, open, onToggle, subtle }: { person: PrepPerson; open
             <Pressable onPress={() => router.push({ pathname: '/client/[id]', params: { id: person.id } })} style={styles.link} accessibilityRole="link">
               <Icon name="person-outline" size={16} color="primary" />
               <Text variant="smallStrong" color="primary">
-                Open member care
+                Open care notes
               </Text>
             </Pressable>
           ) : null}
