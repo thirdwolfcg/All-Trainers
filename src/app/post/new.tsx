@@ -146,6 +146,8 @@ export default function NewPost() {
         {kinds.map((k) => (
           <Chip key={k.id} label={k.label} icon={k.icon} selected={optionId === k.id} onPress={() => setOptionId(k.id)} />
         ))}
+        {/* Events have a date, place and guest list, so they get their own form. */}
+        <Chip label="Event" icon="calendar-outline" onPress={() => router.replace('/event/new')} />
       </View>
 
       <View style={{ marginTop: Spacing.xl, gap: Spacing.xl }}>
