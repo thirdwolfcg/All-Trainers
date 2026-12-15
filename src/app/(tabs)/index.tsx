@@ -1,4 +1,4 @@
-import { router, useFocusEffect } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
@@ -9,6 +9,8 @@ import { MyClassesPanel } from '@/components/my-classes';
 import { PostIdeaCard } from '@/components/post-idea-card';
 import { PreviewSwitch } from '@/components/preview-switch';
 import { MyInvites } from '@/components/events';
+import { HUB_TABS, HubHeader, HubTabs, PostsSection, type HubTab } from '@/components/instructor-hub';
+import { MembersSection } from '@/components/members-section';
 import { HeadsUp, NotificationBell } from '@/components/notifications';
 import { RateLastClass } from '@/components/reviews';
 import { SetupGuide } from '@/components/setup-guide';
@@ -440,6 +442,15 @@ function WeekCalendar({
 
 function InstructorWeek() {
   const store = useStore();
+  const params = useLocalSearchParams<{ tab?: string }>();
+  const [tab, setTab] = useState<HubTab>(() => (HUB_TABS.some((t) => t.id === params.tab) ? (params.tab as HubTab) : 'week'));
+  useEffect(() => {
+    if (params.tab && HUB_TABS.some((t) => t.id === params.tab)) setTab(params.tab as HubTab);
+  }, [params.tab]);
+  const changeTab = (t: HubTab) => {
+    setTab(t);
+    router.setParams({ tab: t === 'week' ? undefined : t });
+  };
   const fallback = useMe();
   // On a real account the instructor's own record arrives with the first data load, a moment after
   // sign in. Until then (or if that load fails) use the signed-in profile so the screen still draws.
@@ -518,10 +529,7 @@ function InstructorWeek() {
 
   const dayCounts = Array.from({ length: 7 }, (_, i) => {
     const d = addDays(weekStart, i);
-    return (
-      weekClasses.filter((c) => isSameDay(new Date(c.startsAt), d)).length +
-      weekEvents.filter((e) => isSameDay(new Date(e.startsAt), d)).length
-    );
+    return weekClasses.filter((c) => isSameDay(new Date(c.startsAt), d)).length + weekEvents.filter((e) => isSameDay(new Date(e.startsAt), d)).length;
   });
   // Keep selection inside the visible week if state drifted (e.g. after midnight).
   const selectedInWeek = selectedDay >= weekStart && selectedDay < weekEnd;
@@ -533,9 +541,7 @@ function InstructorWeek() {
   // Soonest class or event after the week you're looking at — for the jump button.
   const nextJump = (() => {
     const upcoming = [
-      ...allMine
-        .filter((c) => c.status !== 'cancelled' && new Date(c.startsAt) >= weekEnd)
-        .map((c) => ({ kind: 'class' as const, at: c.startsAt })),
+      ...allMine.filter((c) => c.status !== 'cancelled' && new Date(c.startsAt) >= weekEnd).map((c) => ({ kind: 'class' as const, at: c.startsAt })),
       ...myEvents.filter((e) => new Date(e.startsAt) >= weekEnd).map((e) => ({ kind: 'event' as const, at: e.startsAt })),
     ].sort((a, b) => a.at.localeCompare(b.at));
     const next = upcoming[0];
@@ -549,197 +555,175 @@ function InstructorWeek() {
 
   return (
     <View style={{ flex: 1 }}>
-      <Screen
-        eyebrow={todayEyebrow()}
-        eyebrowColor="primary"
-        title={
-          <>
-            A good week starts with you
-            <Text style={{ color: Colors.primary }}>.</Text>
-          </>
-        }
-        right={
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.xs }}>
-            <Pressable
-              onPress={() => router.push('/qr')}
-              style={styles.iconButton}
-              accessibilityRole="button"
-              accessibilityLabel="My QR code"
-              hitSlop={8}>
-              <Icon name="qr-code-outline" size={20} color="primary" />
-            </Pressable>
-            <NotificationBell bare />
-          </View>
-        }>
-        <PreviewSwitch />
-        <SetupGuide />
-        <Tip id="tip-qr" text="Tap My QR (top right) and flash it after class. One scan and they’re following you." pointer="none" />
-        {asksForMe.length ? (
-          <Card tone="purple" style={{ gap: Spacing.md, marginBottom: Spacing.xl }}>
-            <View style={styles.inline}>
-              <Icon name="swap-horizontal" size={18} color="primaryDeep" />
-              <Text variant="eyebrow" color="primaryDeep">
-                Can you cover?
-              </Text>
-            </View>
-            {asksForMe.map((r) => {
-              const cls = store.classes.find((c) => c.id === r.classId);
-              const from = store.instructor(r.fromInstructorId);
-              const studio = cls ? store.studio(cls.studioId) : undefined;
-              if (!cls || !from || !studio) return null;
-              const start = new Date(cls.startsAt);
-              const fromFirst = from.name.split(' ')[0];
-              const declined = r.status === 'declined';
-              return (
-                <View key={r.id} style={{ gap: Spacing.sm, opacity: declined ? 0.8 : 1 }}>
-                  <Pressable style={styles.inline} onPress={() => router.push({ pathname: '/class/[id]', params: { id: cls.id } })} accessibilityRole="link">
-                    <Avatar name={from.name} size={32} uri={store.photoOf(from.id)} />
-                    <Text variant="body" style={{ flex: 1 }}>
-                      <Text variant="bodyStrong">{fromFirst}</Text> needs a sub for {cls.title} at {studio.name}, {dayLabel(start)} at{' '}
-                      {start.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}
-                    </Text>
-                  </Pressable>
-                  {declined ? (
-                    <View style={[styles.inline, { justifyContent: 'space-between', gap: Spacing.sm }]}>
-                      <Text variant="small" color="textSecondary" style={{ flex: 1 }}>
-                        You said you can&apos;t. Changed your mind?
-                      </Text>
-                      <Button size="sm" kind="outline" label="Undo" onPress={() => store.undoSubDecline(r.id)} />
-                      <Button size="sm" kind="primary" label="I got you" onPress={() => setConfirmAsk(r.id)} />
-                    </View>
-                  ) : (
-                    <View style={[styles.inline, { justifyContent: 'flex-end', gap: Spacing.sm }]}>
-                      <Button
-                        size="sm"
-                        kind="outline"
-                        label="Can't"
-                        onPress={() => {
-                          store.respondToSub(r.id, false);
-                          toast(`Told ${fromFirst} you can't make it.`, { label: 'Undo', onPress: () => store.undoSubDecline(r.id) });
-                        }}
-                      />
-                      <Button size="sm" kind="primary" label="I got you" onPress={() => setConfirmAsk(r.id)} />
-                    </View>
-                  )}
-                </View>
-              );
-            })}
-          </Card>
-        ) : null}
-
-        <ConfirmSheet
-          open={!!askToConfirm && !!classToConfirm}
-          title={`Cover ${classToConfirm?.title ?? 'this class'}?`}
-          body={
-            classToConfirm
-              ? `${dayLabel(new Date(classToConfirm.startsAt))} at ${new Date(classToConfirm.startsAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}, ${store.studio(classToConfirm.studioId)?.name}. It goes on your schedule and their clients will see you're subbing.`
-              : ''
-          }
-          confirmLabel="I got you"
-          cancelLabel="Not yet"
-          onConfirm={() => {
-            if (!askToConfirm) return;
-            store.respondToSub(askToConfirm.id, true);
-            toast(`You're covering ${classToConfirm?.title}. It's on your week, and everyone booked plus your followers just got a heads up.`);
-          }}
-          onClose={() => setConfirmAsk(null)}
-        />
-
-        {hasAnyClass || hasAnyEvent ? (
-          <>
-            <Tip id="tip-add" text="Tap Create in the tab bar to add a class, post, event, or story. Set classes to repeat so you only do it once." />
-            {hasAnyClass ? (
-              <PostIdeaCard myClasses={store.classes.filter((c) => c.instructorId === me.id || c.subInstructorId === me.id)} />
-            ) : null}
-          </>
-        ) : null}
-
-        {showWeeks ? (
-          <WeekCalendar
-            week={week}
-            start={weekStart}
-            selected={effectiveSelected}
-            counts={dayCounts}
-            onChangeWeek={goToWeek}
-            onSelectDay={selectDay}
-            onToday={goToToday}
-          />
-        ) : null}
-
-        {showWeeks && weekHasItems ? (
-          <>
-            {hasAnyClass ? (
-              <Tip id="tip-sub" text="Can’t make a class? Tap ⋯ on it for Need a sub, updates, edit, or cancel." />
-            ) : null}
-            <DayAgenda day={effectiveSelected} classes={selectedClasses} events={selectedEvents} meId={me.id} />
-          </>
-        ) : showWeeks ? (
-          <View style={{ gap: Spacing.lg, marginBottom: Spacing.xl }}>
-            <EmptyState
-              icon="calendar-outline"
-              title={isPast ? 'Nothing that week' : week === 0 ? 'Nothing on this week' : 'Nothing on yet'}
-              body={isPast ? undefined : nextJump ? undefined : 'Tap Create to add a class or event — your people see it right away.'}
-            />
-            {nextJump ? (
-              <Button icon="arrow-forward" label={`Jump to next ${nextJump.kind}`} onPress={() => goToWeek(nextJump.week)} />
-            ) : null}
-          </View>
+      <Screen>
+        <HubHeader id={me.id} name={me.name} />
+        <HubTabs value={tab} onChange={changeTab} />
+        {tab === 'posts' ? (
+          <PostsSection meId={me.id} />
+        ) : tab === 'members' ? (
+          <MembersSection />
         ) : (
-          <EmptyState
-            icon="calendar-outline"
-            title="Your stage is empty"
-            body="Tap Create to add your first class or event."
-          />
-        )}
-
-        {showWeeks ? (
-          <View style={styles.postsSection}>
-            <View style={styles.postsHead}>
-              <View style={styles.postsHeadText}>
-                <View style={styles.postsTitleRow}>
-                  <Text variant="heading" style={{ flexShrink: 1 }}>
-                    {week === 0 ? 'Your posts this week' : isPast ? 'What you posted' : 'Your posts'}
+          <>
+            <PreviewSwitch />
+            <SetupGuide />
+            <Tip id="tip-qr" text="Tap the share icon (top right) and flash your QR after class. One scan and they’re following you." pointer="none" />
+            {asksForMe.length ? (
+              <Card tone="purple" style={{ gap: Spacing.md, marginBottom: Spacing.xl }}>
+                <View style={styles.inline}>
+                  <Icon name="swap-horizontal" size={18} color="primaryDeep" />
+                  <Text variant="eyebrow" color="primaryDeep">
+                    Can you cover?
                   </Text>
-                  <View style={styles.postsBadge}>
-                    <Text variant="caption" color="textSecondary">
-                      {weekPosts.length}
+                </View>
+                {asksForMe.map((r) => {
+                  const cls = store.classes.find((c) => c.id === r.classId);
+                  const from = store.instructor(r.fromInstructorId);
+                  const studio = cls ? store.studio(cls.studioId) : undefined;
+                  if (!cls || !from || !studio) return null;
+                  const start = new Date(cls.startsAt);
+                  const fromFirst = from.name.split(' ')[0];
+                  const declined = r.status === 'declined';
+                  return (
+                    <View key={r.id} style={{ gap: Spacing.sm, opacity: declined ? 0.8 : 1 }}>
+                      <Pressable
+                        style={styles.inline}
+                        onPress={() => router.push({ pathname: '/class/[id]', params: { id: cls.id } })}
+                        accessibilityRole="link">
+                        <Avatar name={from.name} size={32} uri={store.photoOf(from.id)} />
+                        <Text variant="body" style={{ flex: 1 }}>
+                          <Text variant="bodyStrong">{fromFirst}</Text> needs a sub for {cls.title} at {studio.name}, {dayLabel(start)} at{' '}
+                          {start.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}
+                        </Text>
+                      </Pressable>
+                      {declined ? (
+                        <View style={[styles.inline, { justifyContent: 'space-between', gap: Spacing.sm }]}>
+                          <Text variant="small" color="textSecondary" style={{ flex: 1 }}>
+                            You said you can&apos;t. Changed your mind?
+                          </Text>
+                          <Button size="sm" kind="outline" label="Undo" onPress={() => store.undoSubDecline(r.id)} />
+                          <Button size="sm" kind="primary" label="I got you" onPress={() => setConfirmAsk(r.id)} />
+                        </View>
+                      ) : (
+                        <View style={[styles.inline, { justifyContent: 'flex-end', gap: Spacing.sm }]}>
+                          <Button
+                            size="sm"
+                            kind="outline"
+                            label="Can't"
+                            onPress={() => {
+                              store.respondToSub(r.id, false);
+                              toast(`Told ${fromFirst} you can't make it.`, { label: 'Undo', onPress: () => store.undoSubDecline(r.id) });
+                            }}
+                          />
+                          <Button size="sm" kind="primary" label="I got you" onPress={() => setConfirmAsk(r.id)} />
+                        </View>
+                      )}
+                    </View>
+                  );
+                })}
+              </Card>
+            ) : null}
+
+            <ConfirmSheet
+              open={!!askToConfirm && !!classToConfirm}
+              title={`Cover ${classToConfirm?.title ?? 'this class'}?`}
+              body={
+                classToConfirm
+                  ? `${dayLabel(new Date(classToConfirm.startsAt))} at ${new Date(classToConfirm.startsAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}, ${store.studio(classToConfirm.studioId)?.name}. It goes on your schedule and their clients will see you're subbing.`
+                  : ''
+              }
+              confirmLabel="I got you"
+              cancelLabel="Not yet"
+              onConfirm={() => {
+                if (!askToConfirm) return;
+                store.respondToSub(askToConfirm.id, true);
+                toast(`You're covering ${classToConfirm?.title}. It's on your week, and everyone booked plus your followers just got a heads up.`);
+              }}
+              onClose={() => setConfirmAsk(null)}
+            />
+
+            {hasAnyClass || hasAnyEvent ? (
+              <>
+                <Tip id="tip-add" text="Tap Create in the tab bar to add a class, post, event, or story. Set classes to repeat so you only do it once." />
+                {hasAnyClass ? <PostIdeaCard myClasses={store.classes.filter((c) => c.instructorId === me.id || c.subInstructorId === me.id)} /> : null}
+              </>
+            ) : null}
+
+            {showWeeks ? (
+              <WeekCalendar
+                week={week}
+                start={weekStart}
+                selected={effectiveSelected}
+                counts={dayCounts}
+                onChangeWeek={goToWeek}
+                onSelectDay={selectDay}
+                onToday={goToToday}
+              />
+            ) : null}
+
+            {showWeeks && weekHasItems ? (
+              <>
+                {hasAnyClass ? <Tip id="tip-sub" text="Can’t make a class? Tap ⋯ on it for Need a sub, updates, edit, or cancel." /> : null}
+                <DayAgenda day={effectiveSelected} classes={selectedClasses} events={selectedEvents} meId={me.id} />
+              </>
+            ) : showWeeks ? (
+              <View style={{ gap: Spacing.lg, marginBottom: Spacing.xl }}>
+                <EmptyState
+                  icon="calendar-outline"
+                  title={isPast ? 'Nothing that week' : week === 0 ? 'Nothing on this week' : 'Nothing on yet'}
+                  body={isPast ? undefined : nextJump ? undefined : 'Tap Create to add a class or event — your people see it right away.'}
+                />
+                {nextJump ? <Button icon="arrow-forward" label={`Jump to next ${nextJump.kind}`} onPress={() => goToWeek(nextJump.week)} /> : null}
+              </View>
+            ) : (
+              <EmptyState icon="calendar-outline" title="Your stage is empty" body="Tap Create to add your first class or event." />
+            )}
+
+            {showWeeks ? (
+              <View style={styles.postsSection}>
+                <View style={styles.postsHead}>
+                  <View style={styles.postsHeadText}>
+                    <View style={styles.postsTitleRow}>
+                      <Text variant="heading" style={{ flexShrink: 1 }}>
+                        {week === 0 ? 'Your posts this week' : isPast ? 'What you posted' : 'Your posts'}
+                      </Text>
+                      <View style={styles.postsBadge}>
+                        <Text variant="caption" color="textSecondary">
+                          {weekPosts.length}
+                        </Text>
+                      </View>
+                    </View>
+                    <Text variant="small" color="textSecondary">
+                      {week === 0
+                        ? 'A little inspiration, beyond the studio.'
+                        : isPast
+                          ? 'What you shared that week.'
+                          : 'Posts you make that week show up here.'}
                     </Text>
                   </View>
+                  {allMyPosts.length ? (
+                    <Pressable onPress={() => changeTab('posts')} style={styles.viewFeed} accessibilityRole="link" accessibilityLabel="See all your posts">
+                      <Text variant="smallStrong" color="primary">
+                        See all
+                      </Text>
+                      <Icon name="arrow-forward" size={14} color="primary" />
+                    </Pressable>
+                  ) : null}
                 </View>
-                <Text variant="small" color="textSecondary">
-                  {week === 0
-                    ? 'A little inspiration, beyond the studio.'
-                    : isPast
-                      ? 'What you shared that week.'
-                      : 'Posts you make that week show up here.'}
-                </Text>
-              </View>
-              {allMyPosts.length ? (
-                <Pressable
-                  onPress={() => router.push('/feed')}
-                  style={styles.viewFeed}
-                  accessibilityRole="link"
-                  accessibilityLabel="View feed">
-                  <Text variant="smallStrong" color="primary">
-                    View feed
+                {weekPosts.length ? (
+                  weekPosts.map((p) => <PostCard key={p.id} post={p} variant="compact" />)
+                ) : (
+                  <Text variant="small" color="textSecondary">
+                    {isPast
+                      ? 'Nothing posted that week.'
+                      : week === 0
+                        ? 'Nothing yet this week. Tap Create to share something with your people.'
+                        : 'Posts you make that week show up here.'}
                   </Text>
-                  <Icon name="arrow-forward" size={14} color="primary" />
-                </Pressable>
-              ) : null}
-            </View>
-            {weekPosts.length ? (
-              weekPosts.map((p) => <PostCard key={p.id} post={p} variant="compact" />)
-            ) : (
-              <Text variant="small" color="textSecondary">
-                {isPast
-                  ? 'Nothing posted that week.'
-                  : week === 0
-                    ? 'Nothing yet this week. Tap Create to share something with your people.'
-                    : 'Posts you make that week show up here.'}
-              </Text>
-            )}
-          </View>
-        ) : null}
+                )}
+              </View>
+            ) : null}
+          </>
+        )}
       </Screen>
     </View>
   );

@@ -8,7 +8,8 @@ import type { ClassSession, PostKind, Style } from '@/lib/types';
  * For now these are written by us. The plan is for the AI to write them from
  * the instructor's own class, style, past posts and what their followers engage with.
  */
-export type PostIdea = { id: string; kind: PostKind; prompt: string; titleHint: string; styles?: Style[] };
+/** pin: share a Pinterest pin or board (saved as a photo post with the Pinterest link). */
+export type PostIdea = { id: string; kind: PostKind; prompt: string; titleHint: string; styles?: Style[]; pin?: boolean };
 export type IdeaMoment = 'before' | 'after' | 'anytime';
 
 const ideas: Record<IdeaMoment, PostIdea[]> = {
@@ -24,6 +25,7 @@ const ideas: Record<IdeaMoment, PostIdea[]> = {
       styles: ['cycle', 'dance', 'hiit', 'barre', 'strength'],
     },
     { id: 'b-drink', kind: 'recipe', prompt: 'Pre-class drink you swear by? Drop the recipe.', titleHint: 'Pre-class drink' },
+    { id: 'b-pin-fit', kind: 'photo', pin: true, prompt: 'Pin what to wear to class today. Share it from Pinterest.', titleHint: 'What to wear to class' },
     { id: 'b-tip', kind: 'note', prompt: 'One tip so they walk into class ready.', titleHint: 'Before you come to class' },
   ],
   after: [
@@ -38,6 +40,13 @@ const ideas: Record<IdeaMoment, PostIdea[]> = {
       styles: ['cycle', 'dance', 'hiit', 'barre', 'strength'],
     },
     { id: 'a-smoothie', kind: 'recipe', prompt: 'Post-class smoothie or snack — they want the recipe.', titleHint: 'Post-class smoothie' },
+    {
+      id: 'a-pin-meal',
+      kind: 'photo',
+      pin: true,
+      prompt: 'Saved a recovery meal on Pinterest? Share the pin with your crew.',
+      titleHint: 'Recovery meal I saved',
+    },
     { id: 'a-form', kind: 'video', prompt: 'Replay the move everyone almost nailed. Quick form tip.', titleHint: 'Form check from class' },
   ],
   anytime: [
@@ -67,6 +76,14 @@ const ideas: Record<IdeaMoment, PostIdea[]> = {
       prompt: "They're too shy to ask. Post the class playlist anyway.",
       titleHint: "This week's class playlist",
     },
+    {
+      id: 'n-pin-board',
+      kind: 'photo',
+      pin: true,
+      prompt: 'Share a Pinterest board you love: meal prep, stretches, studio style.',
+      titleHint: 'A board I keep coming back to',
+    },
+    { id: 'n-pin-prep', kind: 'photo', pin: true, prompt: 'Meal prep pin you actually make? Post it for your people.', titleHint: 'Meal prep I actually make' },
     { id: 'n-breakfast', kind: 'recipe', prompt: 'Go-to breakfast on a teaching day?', titleHint: 'Teaching day breakfast' },
     { id: 'n-recovery', kind: 'note', prompt: 'How do you recover between teaching days?', titleHint: 'Between teaching days' },
     { id: 'n-mobility', kind: 'video', prompt: 'Share a mobility flow for the body part your class works hardest.', titleHint: 'Mobility for class' },

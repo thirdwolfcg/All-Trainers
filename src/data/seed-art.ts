@@ -107,3 +107,8 @@ export function seedEventCover(title: string): string | undefined {
   const c = EVENT_COVERS.find(([re]) => re.test(title));
   return c ? url('covers', c[1], `${c[2]}.jpg`) : undefined;
 }
+
+/** A seeded photo for posts in preview mode (post-photos or covers bucket). */
+export function seedPhoto(bucket: 'post-photos' | 'covers', owner: string, file: string): string | undefined {
+  return url(bucket, owner, file);
+}

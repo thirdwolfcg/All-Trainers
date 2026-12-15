@@ -21,11 +21,7 @@ function MyFeed() {
   const posts = store.posts.filter((p) => p.instructorId === store.meId).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
   return (
-    <Screen
-      eyebrow="Your community"
-      title="A little closer, every day."
-      titleColor="primaryDeep"
-      subtitle="Recipes, playlists, and moments from your studio.">
+    <Screen eyebrow="Your community" title="A little closer, every day." titleColor="primaryDeep" subtitle="Recipes, playlists, and moments from your studio.">
       <View style={styles.sectionHead}>
         <Text variant="heading" color="primaryDeep">
           Your community feed
@@ -56,9 +52,7 @@ function MyFeed() {
 function FollowingFeed() {
   const store = useStore();
   const following = store.following.size;
-  const posts = store.posts
-    .filter((p) => store.following.has(p.instructorId))
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const posts = store.posts.filter((p) => store.following.has(p.instructorId)).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
   // Snapshot new-post count for this visit, then mark the feed seen.
   const [newCount, setNewCount] = useState<number | null>(null);
@@ -70,9 +64,7 @@ function FollowingFeed() {
       if (!live) return;
       const weekMs = 7 * 86400000;
       const now = Date.now();
-      const count = seenAt
-        ? posts.filter((p) => p.createdAt > seenAt).length
-        : posts.filter((p) => now - new Date(p.createdAt).getTime() < weekMs).length;
+      const count = seenAt ? posts.filter((p) => p.createdAt > seenAt).length : posts.filter((p) => now - new Date(p.createdAt).getTime() < weekMs).length;
       setNewCount(count);
       await markFeedSeen(store.meId);
     })();
@@ -84,11 +76,7 @@ function FollowingFeed() {
   }, [store.meId, newestId, posts.length]);
 
   return (
-    <Screen
-      eyebrow="From your people"
-      title="What's new."
-      titleColor="primaryDeep"
-      subtitle="Playlists, recipes, and updates from instructors you follow.">
+    <Screen eyebrow="From your people" title="What's new." titleColor="primaryDeep" subtitle="Playlists, recipes, and updates from instructors you follow.">
       {newCount && newCount > 0 ? (
         <View style={styles.newRow}>
           <Chip label={newCount === 1 ? '1 new' : `${newCount} new`} icon="sparkles-outline" tone="plum" />
@@ -106,11 +94,7 @@ function FollowingFeed() {
           <EmptyState
             icon="newspaper-outline"
             title={following ? 'Nothing posted yet' : 'Your feed is empty'}
-            body={
-              following
-                ? 'When they share a playlist, recipe, or update, it shows up here.'
-                : 'Find instructors on Discover or scan their QR after class.'
-            }
+            body={following ? 'When they share a playlist, recipe, or update, it shows up here.' : 'Find instructors on Discover or scan their QR after class.'}
           />
           {!following ? <Button icon="search-outline" label="Find instructors" onPress={() => router.push('/discover')} /> : null}
         </View>

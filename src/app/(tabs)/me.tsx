@@ -78,7 +78,6 @@ export default function MeScreen() {
         </Card>
       ) : null}
 
-
       {live ? null : isInstructor && me ? (
         <Card tone="plain" style={styles.profile} onPress={() => router.push({ pathname: '/instructor/[id]', params: { id: me.id } })}>
           <Avatar name={me.name} size={64} ring uri={store.photoOf(me.id)} />

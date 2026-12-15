@@ -62,10 +62,7 @@ export default function MessagesScreen() {
             const last = c.messages.at(-1)!;
             const unread = last.senderId !== store.meId;
             return (
-              <Row
-                key={c.id}
-                onPress={() => router.push({ pathname: '/chat/[id]', params: { id: c.id } })}
-                style={styles.row}>
+              <Row key={c.id} onPress={() => router.push({ pathname: '/chat/[id]', params: { id: c.id } })} style={styles.row}>
                 <Avatar name={nameFor(otherId)} size={48} uri={store.photoOf(otherId)} />
                 <View style={{ flex: 1, gap: 2 }}>
                   <View style={styles.top}>

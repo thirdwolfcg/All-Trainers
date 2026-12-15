@@ -24,14 +24,31 @@ export function tiktokUrl(handle: string) {
   return `https://www.tiktok.com/@${encodeURIComponent(handle.replace(/^@/, ''))}`;
 }
 
-/** What a post's link button should say, based on where the link goes. */
-export function linkButton(url: string, kind?: string): { label: string; icon: 'logo-instagram' | 'logo-tiktok' | 'logo-youtube' | 'musical-notes-outline' | 'play-circle-outline' | 'open-outline' } {
-  let host = '';
+function hostOf(url: string) {
   try {
-    host = new URL(url).hostname.replace(/^www\./, '').toLowerCase();
+    return new URL(url).hostname.replace(/^www\./, '').toLowerCase();
   } catch {
-    // not a valid URL; fall through to the generic label
+    return '';
   }
+}
+
+/** A Pinterest pin or board link (pinterest.com, a country site like pinterest.ca, or the pin.it short link). */
+export function isPinterestUrl(url: string | undefined) {
+  if (!url) return false;
+  const host = hostOf(url);
+  return host === 'pin.it' || /(^|\.)pinterest\.[a-z.]+$/.test(host);
+}
+
+/** What a post's link button should say, based on where the link goes. */
+export function linkButton(
+  url: string,
+  kind?: string,
+): {
+  label: string;
+  icon: 'logo-instagram' | 'logo-tiktok' | 'logo-youtube' | 'logo-pinterest' | 'musical-notes-outline' | 'play-circle-outline' | 'open-outline';
+} {
+  const host = hostOf(url);
+  if (isPinterestUrl(url)) return { label: 'View on Pinterest', icon: 'logo-pinterest' };
   if (host === 'instagram.com' || host.endsWith('.instagram.com')) return { label: 'Watch on Instagram', icon: 'logo-instagram' };
   if (host === 'tiktok.com' || host.endsWith('.tiktok.com')) return { label: 'Watch on TikTok', icon: 'logo-tiktok' };
   if (host === 'youtube.com' || host.endsWith('.youtube.com') || host === 'youtu.be') return { label: 'Watch on YouTube', icon: 'logo-youtube' };

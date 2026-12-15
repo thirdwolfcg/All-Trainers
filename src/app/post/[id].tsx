@@ -1,7 +1,7 @@
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { Image, Linking, Pressable, StyleSheet, View } from 'react-native';
 
-import { postIcons, postKindLabel } from '@/components/cards';
+import { postIcon, postLabel } from '@/components/cards';
 import { SafetyMenu } from '@/components/safety-menu';
 import { Screen } from '@/components/screen';
 import { Avatar, Button, EmptyState, Icon, Text } from '@/components/ui';
@@ -41,9 +41,9 @@ export default function PostDetail() {
       />
       <Screen padTop={false}>
         <View style={styles.meta}>
-          <Icon name={postIcons[post.kind]} size={16} color="primary" />
+          <Icon name={postIcon(post)} size={16} color="primary" />
           <Text variant="eyebrow" color="textSecondary">
-            {postKindLabel[post.kind]} · {relativeTime(post.createdAt)}
+            {postLabel(post)} · {relativeTime(post.createdAt)}
           </Text>
         </View>
 
@@ -65,8 +65,8 @@ export default function PostDetail() {
         {post.imageUrl ? (
           <Image source={{ uri: post.imageUrl }} style={styles.image} resizeMode="cover" accessibilityLabel={`Photo for ${post.title}`} />
         ) : (
-          <View style={styles.fallback} accessibilityLabel={`${postKindLabel[post.kind]} post`}>
-            <Icon name={postIcons[post.kind]} size={36} color="primary" />
+          <View style={styles.fallback} accessibilityLabel={`${postLabel(post)} post`}>
+            <Icon name={postIcon(post)} size={36} color="primary" />
           </View>
         )}
 

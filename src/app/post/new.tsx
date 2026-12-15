@@ -7,14 +7,18 @@ import { Screen } from '@/components/screen';
 import { Button, Chip, Field, Icon, Text, type IconName } from '@/components/ui';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { useDiscardGuard } from '@/lib/discard-guard';
+import { isPinterestUrl } from '@/lib/links';
 import { photoUrl, uploadPostPhoto } from '@/lib/live';
 import { findIdea } from '@/lib/post-ideas';
 import { useStore } from '@/lib/store';
 import { useToast } from '@/lib/toast';
 import type { PostKind } from '@/lib/types';
 
-const kinds: { kind: PostKind; label: string; icon: IconName; titleHint: string; bodyHint: string }[] = [
+type Option = { id: string; kind: PostKind; label: string; icon: IconName; titleHint: string; bodyHint: string };
+
+const kinds: Option[] = [
   {
+    id: 'note',
     kind: 'note',
     label: 'Update',
     icon: 'chatbubble-ellipses-outline',
@@ -22,6 +26,7 @@ const kinds: { kind: PostKind; label: string; icon: IconName; titleHint: string;
     bodyHint: 'Schedule changes, a shoutout, a pep talk. Whatever your people should know.',
   },
   {
+    id: 'video',
     kind: 'video',
     label: 'Video',
     icon: 'play-circle-outline',
@@ -29,6 +34,7 @@ const kinds: { kind: PostKind; label: string; icon: IconName; titleHint: string;
     bodyHint: 'What is it and why should they watch? Paste the Reel or TikTok link below.',
   },
   {
+    id: 'recipe',
     kind: 'recipe',
     label: 'Recipe',
     icon: 'restaurant-outline',
@@ -36,12 +42,22 @@ const kinds: { kind: PostKind; label: string; icon: IconName; titleHint: string;
     bodyHint: 'Ingredients and steps, or a quick description and a link.',
   },
   {
+    id: 'playlist',
     kind: 'playlist',
     label: 'Playlist',
     icon: 'musical-notes-outline',
     titleHint: "It's Britney, Bitch — Throwback Ride",
     bodyHint: 'The class set — drop the vibe and which class it was for. Followers get the link without DMing you.',
-  }
+  },
+  {
+    // Saved as a photo post with a Pinterest link, so no database change is needed.
+    id: 'pin',
+    kind: 'photo',
+    label: 'Pinterest',
+    icon: 'logo-pinterest',
+    titleHint: 'Meal prep ideas for a teaching week',
+    bodyHint: 'Why you saved it and what your people should take from it.',
+  },
 ];
 
 export default function NewPost() {
@@ -49,7 +65,7 @@ export default function NewPost() {
   const toast = useToast();
   const { idea: ideaId } = useLocalSearchParams<{ idea?: string }>();
   const idea = findIdea(ideaId);
-  const [kind, setKind] = useState<PostKind>(idea?.kind ?? 'note');
+  const [optionId, setOptionId] = useState<string>(idea?.pin ? 'pin' : (idea?.kind ?? 'note'));
   // "Post this" prefills title from the idea; body stays free for the instructor to write.
   const [title, setTitle] = useState(idea?.titleHint ?? '');
   const [body, setBody] = useState('');
@@ -57,10 +73,14 @@ export default function NewPost() {
   const [photo, setPhoto] = useState<string>();
   const [posted, setPosted] = useState(false);
 
-  const current = kinds.find((k) => k.kind === kind)!;
+  const current = kinds.find((k) => k.id === optionId) ?? kinds[0];
+  const kind = current.kind;
+  const isPin = current.id === 'pin';
   const trimmedLink = link.trim();
-  const linkOk = !trimmedLink || /^https:\/\/\S+\.\S+/i.test(trimmedLink);
-  const needsLink = kind === 'video' && !trimmedLink;
+  const linkShapeOk = !trimmedLink || /^https:\/\/\S+\.\S+/i.test(trimmedLink);
+  const pinLinkOk = !isPin || !trimmedLink || isPinterestUrl(trimmedLink);
+  const linkOk = linkShapeOk && pinLinkOk;
+  const needsLink = (kind === 'video' || isPin) && !trimmedLink;
   const canPost = title.trim().length > 1 && body.trim().length > 0 && linkOk && !needsLink;
   const dirty = !posted && (!!title.trim() || !!body.trim() || !!photo || !!trimmedLink);
   useDiscardGuard(dirty, 'Discard post?', 'You have an unfinished post.');
@@ -124,7 +144,7 @@ export default function NewPost() {
       </Text>
       <View style={styles.wrap}>
         {kinds.map((k) => (
-          <Chip key={k.kind} label={k.label} icon={k.icon} selected={kind === k.kind} onPress={() => setKind(k.kind)} />
+          <Chip key={k.id} label={k.label} icon={k.icon} selected={optionId === k.id} onPress={() => setOptionId(k.id)} />
         ))}
       </View>
 
@@ -133,7 +153,7 @@ export default function NewPost() {
           label="Title"
           value={title}
           onChangeText={setTitle}
-          placeholder={idea && idea.kind === kind ? idea.titleHint : current.titleHint}
+          placeholder={idea && idea.kind === kind && !!idea.pin === isPin ? idea.titleHint : current.titleHint}
           maxLength={120}
         />
         <Field
@@ -162,20 +182,28 @@ export default function NewPost() {
           )}
         </View>
         <Field
-          label={kind === 'playlist' ? 'Playlist link' : kind === 'video' ? 'Video link' : 'Link'}
+          label={isPin ? 'Pinterest link' : kind === 'playlist' ? 'Playlist link' : kind === 'video' ? 'Video link' : 'Link'}
           value={link}
           onChangeText={setLink}
           placeholder={
-            kind === 'playlist' ? 'https://open.spotify.com/…' : kind === 'video' ? 'https://www.instagram.com/reel/… or a TikTok link' : 'https://…'
+            isPin
+              ? 'https://pin.it/… or a pinterest.com link'
+              : kind === 'playlist'
+                ? 'https://open.spotify.com/…'
+                : kind === 'video'
+                  ? 'https://www.instagram.com/reel/… or a TikTok link'
+                  : 'https://…'
           }
           autoCapitalize="none"
           keyboardType="url"
           hint={
-            kind === 'video'
-              ? 'Instagram, TikTok or YouTube. In the app, tap Share on your video, then Copy link.'
-              : 'Optional. Instagram, TikTok, Spotify or any link.'
+            isPin
+              ? 'On Pinterest, open the pin or board, tap Share, then Copy link. Add a photo of it so it shows nicely here.'
+              : kind === 'video'
+                ? 'Instagram, TikTok or YouTube. In the app, tap Share on your video, then Copy link.'
+                : 'Optional. Instagram, TikTok, Spotify or any link.'
           }
-          error={linkOk ? undefined : 'Links need to start with https://'}
+          error={!linkShapeOk ? 'Links need to start with https://' : !pinLinkOk ? 'That isn’t a Pinterest link. Copy it from Share on the pin.' : undefined}
         />
       </View>
 
@@ -187,7 +215,7 @@ export default function NewPost() {
       <Button label={busy ? 'Uploading photo…' : 'Post it'} icon="send" disabled={!canPost || busy} onPress={post} style={{ marginTop: Spacing.xxl }} />
       {!canPost ? (
         <Text variant="small" color="textSecondary" align="center" style={{ marginTop: Spacing.sm }}>
-          {needsLink ? 'Add a title, a few words and your video link to post.' : 'Add a title and a few words to post.'}
+          {needsLink ? `Add a title, a few words and your ${isPin ? 'Pinterest' : 'video'} link to post.` : 'Add a title and a few words to post.'}
         </Text>
       ) : null}
     </Screen>

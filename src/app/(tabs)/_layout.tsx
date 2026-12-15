@@ -15,11 +15,7 @@ function TabButton({ label, icon, activeIcon, isFocused, ref: _ref, ...props }: 
     <Pressable {...props} accessibilityRole="tab" accessibilityState={{ selected: isFocused }} style={styles.tabButton}>
       <View style={[styles.rule, isFocused && styles.ruleActive]} />
       <Icon name={isFocused ? activeIcon : icon} size={20} color={isFocused ? 'primary' : 'textSecondary'} />
-      <Text
-        variant="eyebrow"
-        color={isFocused ? 'primary' : 'textSecondary'}
-        style={{ fontSize: 10, letterSpacing: 1 }}
-        numberOfLines={1}>
+      <Text variant="eyebrow" color={isFocused ? 'primary' : 'textSecondary'} style={{ fontSize: 10, letterSpacing: 1 }} numberOfLines={1}>
         {label}
       </Text>
     </Pressable>
@@ -44,25 +40,26 @@ export default function TabLayout() {
       <TabSlot style={{ flex: 1 }} />
       <TabList asChild>
         <TabBar bottomInset={insets.bottom}>
-          {/* Instructor: My Week · Feed · Create · Members · Messages. Client: Home · Feed · Discover · Messages. */}
+          {/* Instructor: Home · Create · Messages (Your week, Your posts and Members are tabs at the top of Home).
+              Client: Home · Feed · Discover · Messages. */}
           <TabTrigger name="index" href="/" asChild>
-            <TabButton label={isInstructor ? 'My Week' : 'Home'} icon="home-outline" activeIcon="home" />
+            <TabButton label="Home" icon="home-outline" activeIcon="home" />
           </TabTrigger>
-          <TabTrigger name="feed" href="/feed" asChild>
-            <TabButton label="Feed" icon="newspaper-outline" activeIcon="newspaper" />
-          </TabTrigger>
-          {isInstructor ? <CreateTabButton /> : null}
           {isInstructor ? (
-            <TabTrigger name="activity" href="/activity" asChild>
-              <TabButton label="Members" icon="people-outline" activeIcon="people" />
-            </TabTrigger>
+            <TabTrigger name="feed" href="/feed" style={{ display: 'none' }} />
           ) : (
+            <TabTrigger name="feed" href="/feed" asChild>
+              <TabButton label="Feed" icon="newspaper-outline" activeIcon="newspaper" />
+            </TabTrigger>
+          )}
+          {isInstructor ? <CreateTabButton /> : null}
+          {isInstructor ? null : (
             <TabTrigger name="discover" href="/discover" asChild>
               <TabButton label="Discover" icon="search-outline" activeIcon="search" />
             </TabTrigger>
           )}
-          {/* Clients reach My classes from Home now; keep the route for old links. */}
-          {!isInstructor ? <TabTrigger name="activity" href="/activity" style={{ display: 'none' }} /> : null}
+          {/* Old links to /activity still work; instructors find Members at the top of Home. */}
+          <TabTrigger name="activity" href="/activity" style={{ display: 'none' }} />
           <TabTrigger name="messages" href="/messages" asChild>
             <TabButton label="Messages" icon="chatbubbles-outline" activeIcon="chatbubbles" />
           </TabTrigger>

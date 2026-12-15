@@ -6,12 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors, MaxContentWidth, Spacing } from '@/constants/theme';
 import { useStore } from '@/lib/store';
 
-import {
-  CREATE_TAB_FAB_LIFT,
-  CREATE_TAB_FAB_SIZE,
-  CreateMenu,
-  createActionsForPath,
-} from './create-fab';
+import { CREATE_TAB_FAB_LIFT, CREATE_TAB_FAB_SIZE, CreateMenu, createActionsForPath } from './create-fab';
 import { Icon, Text, type IconName } from './ui';
 
 type Item = { label: string; href: Href; icon: IconName };
@@ -20,9 +15,7 @@ type Item = { label: string; href: Href; icon: IconName };
 export function navItems(isInstructor: boolean): Item[] {
   return isInstructor
     ? [
-        { label: 'My Week', href: '/', icon: 'home-outline' },
-        { label: 'Feed', href: '/feed', icon: 'newspaper-outline' },
-        { label: 'Members', href: '/activity', icon: 'people-outline' },
+        { label: 'Home', href: '/', icon: 'home-outline' },
         { label: 'Messages', href: '/messages', icon: 'chatbubbles-outline' },
       ]
     : [
@@ -45,10 +38,9 @@ export function BottomNav() {
   const [createOpen, setCreateOpen] = useState(false);
   const items = navItems(isInstructor);
   const actions = createActionsForPath(pathname);
-  // Instructor: My Week | Feed | Create | Members | Messages
-  // Create sits after Feed (index 1).
-  const before = isInstructor ? items.slice(0, 2) : items;
-  const after = isInstructor ? items.slice(2) : [];
+  // Instructor: Home | Create | Messages. Create sits after Home.
+  const before = isInstructor ? items.slice(0, 1) : items;
+  const after = isInstructor ? items.slice(1) : [];
 
   return (
     <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, Spacing.sm) }]}>

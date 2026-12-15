@@ -16,7 +16,7 @@ import { CoverThumb } from './cover-picker';
 import { ConfirmSheet } from './confirm-sheet';
 import { Avatar, Button, Chip, Icon, Row, Text, type IconName } from './ui';
 import { SafetyMenu } from './safety-menu';
-import { linkButton } from '@/lib/links';
+import { isPinterestUrl, linkButton } from '@/lib/links';
 
 function clock(d: Date) {
   const h = d.getHours() % 12 || 12;
@@ -358,6 +358,15 @@ export const postKindLabel: Record<Post['kind'], string> = {
   note: 'Update',
 };
 
+/** A photo post with a Pinterest link is a pin. Everything else goes by its kind. */
+export function postLabel(post: Pick<Post, 'kind' | 'linkUrl'>) {
+  return post.kind === 'photo' && isPinterestUrl(post.linkUrl) ? 'Pin' : postKindLabel[post.kind];
+}
+
+export function postIcon(post: Pick<Post, 'kind' | 'linkUrl'>): IconName {
+  return post.kind === 'photo' && isPinterestUrl(post.linkUrl) ? 'logo-pinterest' : postIcons[post.kind];
+}
+
 /** Owner ⋯ menu: delete (with undo toast). Edit is not available in the app yet. */
 function PostOwnerMenu({ post }: { post: Post }) {
   const store = useStore();
@@ -405,7 +414,7 @@ function PostOwnerMenu({ post }: { post: Post }) {
 }
 
 /** Soft art backgrounds for week post cards without a photo. */
-const KIND_ART: Record<Post['kind'], string> = {
+export const KIND_ART: Record<Post['kind'], string> = {
   recipe: '#E2F2EA',
   playlist: '#EFEAF7',
   note: '#F4F2F7',
@@ -463,23 +472,21 @@ export function PostCard({
           </Pressable>
         ) : null}
 
-        <Pressable onPress={openPost} accessibilityRole="button" accessibilityLabel={`${post.title}, ${postKindLabel[post.kind]}`}>
+        <Pressable onPress={openPost} accessibilityRole="button" accessibilityLabel={`${post.title}, ${postLabel(post)}`}>
           {post.imageUrl ? (
             <Image source={{ uri: post.imageUrl }} style={styles.weekHero} resizeMode="cover" accessibilityLabel={`Photo for ${post.title}`} />
           ) : (
-            <View
-              style={[styles.weekHero, styles.weekHeroFallback, { backgroundColor: KIND_ART[post.kind] }]}
-              accessibilityLabel={`${postKindLabel[post.kind]} post`}>
-              <Icon name={postIcons[post.kind]} size={40} color="primary" />
+            <View style={[styles.weekHero, styles.weekHeroFallback, { backgroundColor: KIND_ART[post.kind] }]} accessibilityLabel={`${postLabel(post)} post`}>
+              <Icon name={postIcon(post)} size={40} color="primary" />
             </View>
           )}
         </Pressable>
 
         <View style={styles.weekMeta}>
           <View style={styles.weekMetaLeft}>
-            <Icon name={postIcons[post.kind]} size={14} color="primary" />
+            <Icon name={postIcon(post)} size={14} color="primary" />
             <Text variant="eyebrow" color="textSecondary">
-              {postKindLabel[post.kind]}
+              {postLabel(post)}
             </Text>
             <Text variant="small" color="textMuted">
               ·
@@ -523,9 +530,9 @@ export function PostCard({
         </Pressable>
       ) : null}
       <View style={styles.inline}>
-        <Icon name={postIcons[post.kind]} size={14} color="primary" />
+        <Icon name={postIcon(post)} size={14} color="primary" />
         <Text variant="eyebrow" color="textSecondary">
-          {postKindLabel[post.kind]} · {relativeTime(post.createdAt)}
+          {postLabel(post)} · {relativeTime(post.createdAt)}
         </Text>
         <View style={{ flex: 1 }} />
         {menu}

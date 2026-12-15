@@ -4,7 +4,7 @@
  * today so the schedule always looks current.
  */
 import { addDays, startOfDay } from '@/lib/dates';
-import { seedAvatar, seedClassCover, seedEventCover, seedStudioCover } from './seed-art';
+import { seedAvatar, seedClassCover, seedEventCover, seedPhoto, seedStudioCover } from './seed-art';
 import type {
   AppNotification,
   AttendanceEntry,
@@ -273,6 +273,28 @@ export function buildPosts(now = new Date()): Post[] {
       body: 'A 3 minute breakdown of footwork on the reformer, plus the cue I give when your knees start drifting.',
       isPremium: true,
       createdAt: hrs(72),
+    },
+    {
+      id: 'p8',
+      instructorId: 'maya',
+      kind: 'photo',
+      title: 'Meal prep for a five-class week',
+      body: 'Saved this board for Sunday prep. Grain bowls, overnight oats, and snacks that survive a gym bag.',
+      linkUrl: 'https://www.pinterest.com/search/pins/?q=meal%20prep%20bowls',
+      imageUrl: seedPhoto('post-photos', 'maya', 'post-golden-hour.jpg'),
+      isPremium: false,
+      createdAt: hrs(8),
+    },
+    {
+      id: 'p9',
+      instructorId: 'maya',
+      kind: 'photo',
+      title: 'Grip sock and leggings combos',
+      body: 'People keep asking what to wear to reformer. This pin says it better than I can.',
+      linkUrl: 'https://www.pinterest.com/search/pins/?q=pilates%20outfit',
+      imageUrl: seedPhoto('covers', 'maya', 'studio-lumen.jpg'),
+      isPremium: false,
+      createdAt: hrs(50),
     },
     {
       id: 'p5',
