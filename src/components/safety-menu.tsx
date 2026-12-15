@@ -30,7 +30,7 @@ const NOUN: Record<ReportTarget, string> = {
 };
 
 /**
- * The ⋯ button on posts, profiles, chats and client pages: Report (to Zomi)
+ * The ⋯ button on posts, profiles, chats and client pages: Report (to zomi)
  * and Block or Unblock the person. Both stores require these for apps where
  * people post and message each other.
  */
@@ -133,7 +133,7 @@ export function SafetyMenu({
             <ScrollView style={{ maxHeight: 620 }} contentContainerStyle={styles.inner} keyboardShouldPersistTaps="handled">
               <Text variant="title">Report this {NOUN[targetType]}</Text>
               <Text variant="small" color="textSecondary">
-                Only the Zomi team sees reports. {personName ? `${first} won't know it was you.` : ''} We review every one within 24 hours.
+                Only the zomi team sees reports. {personName ? `${first} won't know it was you.` : ''} We review every one within 24 hours.
               </Text>
               <View style={{ gap: Spacing.sm, marginTop: Spacing.sm }}>
                 {REASONS.map((r) => {

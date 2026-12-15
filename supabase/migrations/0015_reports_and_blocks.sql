@@ -2,7 +2,7 @@
 -- apps where people post and message each other.
 --
 -- Reports: anyone signed in can report a post, a profile, a message or a
--- class. Only the person who reported it can see their report; Zomi reviews
+-- class. Only the person who reported it can see their report; zomi reviews
 -- them in the Supabase dashboard (see the open_reports view below), within
 -- 24 hours as the Terms promise.
 --
@@ -38,7 +38,7 @@ create policy "see own reports" on public.reports for select using (reporter_id 
 drop policy if exists "file a report" on public.reports;
 create policy "file a report" on public.reports for insert
   with check (reporter_id = auth.uid() and status = 'open' and reviewed_at is null and (target_user_id is null or target_user_id <> auth.uid()));
--- No update or delete for users: once sent, a report is Zomi's to review.
+-- No update or delete for users: once sent, a report is zomi's to review.
 
 create table if not exists public.blocks (
   blocker_id  uuid not null default auth.uid() references public.profiles (id) on delete cascade,
@@ -112,7 +112,7 @@ drop trigger if exists blocks_drop_follows on public.blocks;
 create trigger blocks_drop_follows after insert on public.blocks
   for each row execute function public.drop_follows_on_block();
 
--- For Zomi's own review in the dashboard: open reports with who and what.
+-- For zomi's own review in the dashboard: open reports with who and what.
 -- Not exposed to the app (no grants to anon or authenticated).
 create or replace view public.open_reports with (security_invoker = true) as
   select r.id, r.created_at, r.reason, r.details, r.target_type, r.target_id,

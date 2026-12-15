@@ -1,5 +1,5 @@
 /**
- * Zomi design tokens: "Studio Editorial".
+ * zomi design tokens: "Studio Editorial".
  * White ground, plum accent, soft gray surfaces, thin rules instead of boxes.
  * Serif display (Fraunces) over a clean sans (Inter).
  */

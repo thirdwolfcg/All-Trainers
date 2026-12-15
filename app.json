@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Zomi",
+    "name": "zomi",
     "slug": "zomi",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -15,7 +15,7 @@
         "usesNonExemptEncryption": false
       },
       "infoPlist": {
-        "CFBundleDisplayName": "Zomi",
+        "CFBundleDisplayName": "zomi",
         "LSApplicationQueriesSchemes": [
           "instagram",
           "spotify",
@@ -56,7 +56,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Zomi uses your photos so you can add a picture to your posts.",
+          "photosPermission": "zomi uses your photos so you can add a picture to your posts.",
           "cameraPermission": false,
           "microphonePermission": false
         }

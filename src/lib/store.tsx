@@ -123,7 +123,7 @@ export type Store = {
   isBlocked: (id: string) => boolean;
   /** Block or unblock someone. Blocking also removes any follow between us. */
   setBlocked: (id: string, on: boolean) => void;
-  /** Send a report to Zomi. Resolves with an error message if it couldn't be sent. */
+  /** Send a report to zomi. Resolves with an error message if it couldn't be sent. */
   report: (r: { targetType: ReportTarget; targetId: string; targetUserId?: string; reason: ReportReason; details?: string }) => Promise<string | undefined>;
   /** Adds a studio the instructor teaches at and returns its id. */
   addStudio: (s: { name: string; neighborhood: string }) => string;

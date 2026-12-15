@@ -25,7 +25,7 @@ export default function Welcome() {
             label="Example notifications. Maya added a class. Jordan posted a playlist."
           />
 
-          <Image source={require('@/assets/images/zomi-wordmark.png')} style={styles.wordmark} resizeMode="contain" accessibilityLabel="Zomi" />
+          <Image source={require('@/assets/images/zomi-wordmark.png')} style={styles.wordmark} resizeMode="contain" accessibilityLabel="zomi" />
           <Text variant="display" align="center">
             For instructors who teach everywhere and the clients who follow them anywhere
           </Text>

@@ -3,7 +3,7 @@
  * TODO before launch: switch to the real domain (and set up universal links
  * so the same URL opens the installed app on phones).
  */
-// Brand: the app is "Zomi"; the domain, handles and store listing are "Zomi Fit".
+// Brand: the app is "zomi"; the domain, handles and store listing are "zomi fit".
 export const BRAND_DOMAIN = 'https://zomifit.com';
 export const BRAND_HANDLE = '@zomifit';
 

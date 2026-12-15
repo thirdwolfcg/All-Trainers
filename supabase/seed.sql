@@ -1,4 +1,4 @@
--- Zomi test data for the Supabase project.
+-- zomi test data for the Supabase project.
 --
 -- HOW TO RUN
 --   Supabase dashboard, SQL Editor, paste this whole file, Run.

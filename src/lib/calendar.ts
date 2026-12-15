@@ -13,7 +13,7 @@ function details(session: ClassSession, instructor: Instructor, studio: Studio) 
   return {
     title: `${session.title} with ${instructor.name}`,
     location: `${studio.name}, ${studio.address}`,
-    description: `Booked through ${studio.name}. Found on Zomi.`,
+    description: `Booked through ${studio.name}. Found on zomi.`,
     start,
     end,
   };
@@ -37,7 +37,7 @@ export function icsFile(session: ClassSession, instructor: Instructor, studio: S
   return [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Zomi Fit//EN',
+    'PRODID:-//zomi fit//EN',
     'BEGIN:VEVENT',
     `UID:${session.id}@zomifit.com`,
     `DTSTAMP:${stamp(new Date())}`,

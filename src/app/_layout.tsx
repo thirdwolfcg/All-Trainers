@@ -170,7 +170,7 @@ export function ErrorBoundary({ error, retry }: { error: Error; retry: () => Pro
     <View style={{ flex: 1, justifyContent: 'center', padding: 32, gap: 16, backgroundColor: Colors.background }}>
       <Text style={{ fontFamily: FontFamily.serif, fontSize: 28, color: Colors.text }}>Something went wrong</Text>
       <Text style={{ fontSize: 15, lineHeight: 22, color: Colors.textSecondary }}>
-        Zomi hit a problem drawing this screen. Try again, and if it keeps happening, send this to the team:
+        zomi hit a problem drawing this screen. Try again, and if it keeps happening, send this to the team:
       </Text>
       <Text selectable style={{ fontSize: 13, color: Colors.textSecondary, fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace' }}>
         {error.message}

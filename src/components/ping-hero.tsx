@@ -5,7 +5,7 @@ import { Colors, Radius, Spacing } from '@/constants/theme';
 
 export type Ping = { title: string; detail: string };
 
-/** Two stacked "notifications" that show what Zomi does at a glance. Decorative, so screen readers get one summary label. */
+/** Two stacked "notifications" that show what zomi does at a glance. Decorative, so screen readers get one summary label. */
 export function PingHero({ pings, label }: { pings: Ping[]; label: string }) {
   return (
     <View style={styles.wrap} accessible accessibilityLabel={label}>

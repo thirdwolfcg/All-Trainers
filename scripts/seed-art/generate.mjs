@@ -1,5 +1,5 @@
 // Run from the repo root: (cd scripts/seed-art && npm i --no-save opentype.js sharp) then node scripts/seed-art/generate.mjs
-// Generates the Zomi seed artwork: illustrated portraits and branded covers.
+// Generates the zomi seed artwork: illustrated portraits and branded covers.
 // Output mirrors storage: <out>/<bucket>/<account>/<file>
 import fs from 'fs';
 import path from 'path';

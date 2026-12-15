@@ -83,8 +83,8 @@ export function ClassPrepPanel({ session }: { session: ClassSession }) {
           <Text variant="heading">Lead the room, know the people</Text>
           <Text variant="small" color="textSecondary">
             {bookedPeople.length
-              ? `${bookedPeople.length} marked booked in Zomi${attentionCount ? ` · ${attentionCount} need a personal touch` : ''}. Private to you.`
-              : 'Nobody marked booked in Zomi yet — the studio may still be full. Prep from your roster below.'}
+              ? `${bookedPeople.length} marked booked in zomi${attentionCount ? ` · ${attentionCount} need a personal touch` : ''}. Private to you.`
+              : 'Nobody marked booked in zomi yet — the studio may still be full. Prep from your roster below.'}
           </Text>
         </View>
       </View>

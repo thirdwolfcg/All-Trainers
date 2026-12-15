@@ -162,7 +162,7 @@ export default function ClassDetail() {
 
         {isClient ? (
           <Text variant="small" color="textSecondary" style={{ marginTop: Spacing.lg }}>
-            Booking, payment and late cancel fees are handled by where you book, not by Zomi.
+            Booking, payment and late cancel fees are handled by where you book, not by zomi.
           </Text>
         ) : null}
       </Screen>

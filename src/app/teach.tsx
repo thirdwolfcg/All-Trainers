@@ -67,7 +67,7 @@ export default function Teach() {
               ]}
               label="Example notifications. Kendall needs a sub. Sarah booked a private. Marcus booked your class."
             />
-            <Image source={require('@/assets/images/zomi-wordmark.png')} style={styles.wordmark} resizeMode="contain" accessibilityLabel="Zomi" />
+            <Image source={require('@/assets/images/zomi-wordmark.png')} style={styles.wordmark} resizeMode="contain" accessibilityLabel="zomi" />
             <Text variant="eyebrow" color="primary" align="center">
               For instructors · Denver
             </Text>

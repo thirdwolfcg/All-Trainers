@@ -1,13 +1,13 @@
-# Zomi Fit: App Store and Google Play listing
+# zomi fit: App Store and Google Play listing
 
-Everything to paste into App Store Connect and the Google Play Console. Character limits are noted; the counts below fit them. Copy is in Zomi's voice: warm, short, never studio versus instructor.
+Everything to paste into App Store Connect and the Google Play Console. Character limits are noted; the counts below fit them. Copy is in zomi's voice: warm, short, never studio versus instructor.
 
 ## Names and IDs
 
 | Field | Value |
 | --- | --- |
-| Store name (both stores) | Zomi Fit |
-| Name on the phone's home screen | Zomi |
+| Store name (both stores) | zomi fit |
+| Name on the phone's home screen | zomi |
 | iOS bundle ID and Android package | com.zomifit.app |
 | SKU (App Store Connect, never shown) | zomifit-ios-1 |
 | Primary category | Health & Fitness |
@@ -21,7 +21,7 @@ Everything to paste into App Store Connect and the Google Play Console. Characte
 Follow your fave instructors
 
 **Promotional text** (170 max; can be changed any time without a new review)
-Your favorite instructors teach all over town. Zomi puts every class they teach, at every studio, in one place, so you never miss one again.
+Your favorite instructors teach all over town. zomi puts every class they teach, at every studio, in one place, so you never miss one again.
 
 **Keywords** (100 max, 98 used, comma separated, no spaces; avoid other companies' names, Apple rejects them)
 pilates,yoga,cycle,barre,HIIT,instructor,trainer,class schedule,studio,workout,Denver,fitness,spin
@@ -30,7 +30,7 @@ pilates,yoga,cycle,barre,HIIT,instructor,trainer,class schedule,studio,workout,D
 
 Never miss a class with your faves.
 
-Your favorite instructors don't just teach at one studio. They're at a reformer studio Monday, a cycle studio Wednesday and subbing somewhere new on Saturday, and the only place it's posted is an Instagram story that disappears in 24 hours. Zomi fixes that.
+Your favorite instructors don't just teach at one studio. They're at a reformer studio Monday, a cycle studio Wednesday and subbing somewhere new on Saturday, and the only place it's posted is an Instagram story that disappears in 24 hours. zomi fixes that.
 
 FOR PEOPLE WHO TAKE CLASSES
 • Follow the instructors you love, not just the studios
@@ -49,15 +49,15 @@ FOR INSTRUCTORS
 • Need a sub? Ask the instructors you trust right in the app
 • Message the people booked in your class when plans change
 
-Zomi is free for clients. Booking and payment still happen with each studio.
+zomi is free for clients. Booking and payment still happen with each studio.
 
 Made in Denver for the instructors who make the workout worth it.
 
 **What's New in This Version** (first release)
-Hiii, welcome to Zomi. Follow your faves, see where they're teaching and never miss a class.
+Hiii, welcome to zomi. Follow your faves, see where they're teaching and never miss a class.
 
 **URLs** (all three must be live, public pages before submitting)
-- Privacy Policy URL: https://zomifit.com/privacy (publish the Zomi Privacy Policy there first)
+- Privacy Policy URL: https://zomifit.com/privacy (publish the zomi Privacy Policy there first)
 - Support URL: https://zomifit.com/support (a simple page with the support email is enough)
 - Marketing URL (optional): https://zomifit.com
 
@@ -66,7 +66,7 @@ Answer Yes to: user-generated content, messaging and chat (people can message ea
 
 **App Privacy ("nutrition label")** — Data used to track you: none. Data linked to you:
 
-| Apple category | What Zomi stores | Purpose |
+| Apple category | What zomi stores | Purpose |
 | --- | --- | --- |
 | Contact Info: Name | Display name | App functionality |
 | Contact Info: Email Address | Sign-in email | App functionality |
@@ -84,14 +84,14 @@ No analytics, advertising or third-party tracking SDKs are in the app. If analyt
 - Password: the shared test password in `supabase/seed.sql` (paste it into App Store Connect, never into the listing)
 
 Notes for the reviewer:
-> Zomi lets fitness clients follow their favorite instructors across studios. Sign in as the client account to see Home (classes from followed instructors and their posts), Discover and Messages. Sign in as the instructor account to see My Week, Add class, posting, Followers and the QR code. "Book it" links open each studio's own booking website; Zomi does not sell classes or take payments. Accounts can be deleted in Me → Privacy → Delete my account. Users can report posts and profiles and block other users from the ⋯ menu on any post, profile or chat; blocked users are listed in Me → Privacy. Reports are reviewed within 24 hours.
+> zomi lets fitness clients follow their favorite instructors across studios. Sign in as the client account to see Home (classes from followed instructors and their posts), Discover and Messages. Sign in as the instructor account to see My Week, Add class, posting, Followers and the QR code. "Book it" links open each studio's own booking website; zomi does not sell classes or take payments. Accounts can be deleted in Me → Privacy → Delete my account. Users can report posts and profiles and block other users from the ⋯ menu on any post, profile or chat; blocked users are listed in Me → Privacy. Reports are reviewed within 24 hours.
 
 
 **Screenshots**: `docs/store-screenshots/ios-6.9/` (1320 × 2868). Apple scales these down for smaller iPhones. iPad is turned off, so no iPad screenshots are needed.
 
 ## Google Play
 
-**App name** (30 max): Zomi Fit
+**App name** (30 max): zomi fit
 
 **Short description** (80 max, 77 used)
 Follow your favorite fitness instructors at every studio. Never miss a class.
@@ -102,9 +102,9 @@ Follow your favorite fitness instructors at every studio. Never miss a class.
 
 **Contact details**: support email (required), website https://zomifit.com, privacy policy https://zomifit.com/privacy.
 
-**Content rating questionnaire (IARC)**: category "Social or communication". Users can interact or exchange content: Yes. Shares the user's location: No (Zomi only stores a neighborhood the person types in). Digital purchases: No. Expect Teen.
+**Content rating questionnaire (IARC)**: category "Social or communication". Users can interact or exchange content: Yes. Shares the user's location: No (zomi only stores a neighborhood the person types in). Digital purchases: No. Expect Teen.
 
-**Target audience**: 18 and over (choose 16+ at the youngest). Choosing under 13 brings in the Families policy, which Zomi isn't built for.
+**Target audience**: 18 and over (choose 16+ at the youngest). Choosing under 13 brings in the Families policy, which zomi isn't built for.
 
 **Data safety form**
 

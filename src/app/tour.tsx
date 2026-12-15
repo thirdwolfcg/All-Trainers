@@ -14,7 +14,7 @@ type Slide = { icon: IconName; title: string; body: string };
 const instructorSlides = (name?: string): Slide[] => [
   {
     icon: 'sparkles',
-    title: name ? `Welcome to Zomi, ${name}` : 'Welcome to Zomi',
+    title: name ? `Welcome to zomi, ${name}` : 'Welcome to zomi',
     body: 'Your classes, your people, every studio, one place. Here’s the 1 minute version of how it works.',
   },
   {
@@ -37,7 +37,7 @@ const instructorSlides = (name?: string): Slide[] => [
 const clientSlides = (name?: string): Slide[] => [
   {
     icon: 'sparkles',
-    title: name ? `Welcome to Zomi, ${name}` : 'Welcome to Zomi',
+    title: name ? `Welcome to zomi, ${name}` : 'Welcome to zomi',
     body: 'Never miss a class with your faves, whatever studio they’re at this week. Here’s how it works.',
   },
   {
